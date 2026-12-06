@@ -3,7 +3,9 @@ const jwt = require('jsonwebtoken');
 const User = require('./models/User');
 const Ban = require('./models/Ban');
 const Report = require('./models/Report');
-const { hashIp, ipFromSocket, COLORS } = require('./util');
+const Friendship = require('./models/Friendship');
+const Message = require('./models/Message');
+const { hashIp, ipFromSocket, COLORS, pairKey } = require('./util');
 
 const ADJ = ['quiet', 'sleepy', 'brisk', 'mellow', 'curious', 'plain', 'wandering', 'gentle', 'dusty', 'sunny',
   'clever', 'lazy', 'bold', 'shy', 'tidy', 'restless', 'calm', 'wired', 'crooked', 'patient'];
@@ -128,6 +130,7 @@ module.exports = function setupSockets(io) {
     socket.data.lastMsg = 0;
 
     const u = socket.data.user;
+    if (u) socket.join('user:' + u.id); // lets friends reach every open tab of this account
     socket.emit('hello', {
       identity: identity(socket),
       member: !!u,
@@ -210,7 +213,104 @@ module.exports = function setupSockets(io) {
       }
     });
 
-    socket.on('disconnect', () => leave(socket, true));
+    // ---- friends: request from inside a chat ----
+    const cardOf = (x) => ({ id: x.id, username: x.username, avatarColor: x.color, bio: x.bio || '' });
+
+    socket.on('friend-request', async (ack) => {
+      const done = typeof ack === 'function' ? ack : () => {};
+      try {
+        const chat = chats.get(socket.id);
+        if (!chat) return done({ ok: false, reason: 'nochat' });
+        const other = chat.a === socket ? chat.b : chat.a;
+        const meU = socket.data.user;
+        const otherU = other.data.user;
+        if (!meU) return done({ ok: false, reason: 'login' });
+        if (!otherU) return done({ ok: false, reason: 'guest' });
+        if (meU.id === otherU.id) return done({ ok: false, reason: 'self' });
+
+        const now = Date.now();
+        if (now - (socket.data.lastFriendReq || 0) < 1500) return done({ ok: false, reason: 'rate' });
+        socket.data.lastFriendReq = now;
+
+        const pair = pairKey(meU.id, otherU.id);
+        const sendRequest = (fr) =>
+          io.to('user:' + otherU.id).emit('friend-request', { id: String(fr._id), user: cardOf(meU) });
+
+        let fr = await Friendship.findOne({ pair });
+        if (!fr) {
+          fr = await Friendship.create({ pair, from: meU.id, to: otherU.id, status: 'pending' });
+          sendRequest(fr);
+          return done({ ok: true, status: 'pending' });
+        }
+        if (fr.status === 'accepted') return done({ ok: true, status: 'friends' });
+
+        if (fr.status === 'pending') {
+          if (String(fr.to) === meU.id) {
+            // they already asked you: sending a request back accepts it
+            fr.status = 'accepted';
+            await fr.save();
+            io.to('user:' + meU.id).to('user:' + otherU.id).emit('friends-changed');
+            io.to('user:' + otherU.id).emit('friend-accepted', { user: cardOf(meU) });
+            io.to('user:' + meU.id).emit('friend-accepted', { user: cardOf(otherU) });
+            return done({ ok: true, status: 'friends' });
+          }
+          return done({ ok: true, status: 'pending' });
+        }
+
+        // declined or removed: only the person who declined or removed may start it again
+        if (String(fr.to) === meU.id) {
+          fr.from = meU.id;
+          fr.to = otherU.id;
+          fr.status = 'pending';
+          await fr.save();
+          sendRequest(fr);
+        }
+        return done({ ok: true, status: 'pending' });
+      } catch (e) {
+        console.error(e);
+        done({ ok: false });
+      }
+    });
+
+    // ---- friends: direct messages ----
+    socket.on('dm', async (data, ack) => {
+      const done = typeof ack === 'function' ? ack : () => {};
+      try {
+        const me = socket.data.user;
+        if (!me) return done({ ok: false, reason: 'login' });
+        const to = String((data && data.to) || '');
+        const text = String((data && data.text) || '').trim().slice(0, 500);
+        if (!/^[a-f0-9]{24}$/i.test(to) || !text) return done({ ok: false });
+
+        const now = Date.now();
+        if (now - (socket.data.lastDm || 0) < 300) return done({ ok: false, reason: 'rate' });
+        socket.data.lastDm = now;
+
+        const pair = pairKey(me.id, to);
+        const fr = await Friendship.findOne({ pair, status: 'accepted' }).lean();
+        if (!fr) return done({ ok: false, reason: 'notfriends' });
+
+        const m = await Message.create({ pair, from: me.id, to, text });
+        io.to('user:' + me.id).to('user:' + to).emit('dm', {
+          id: String(m._id),
+          from: me.id,
+          fromName: me.username,
+          to,
+          text,
+          at: m.createdAt.getTime(),
+        });
+        done({ ok: true });
+      } catch (e) {
+        console.error(e);
+        done({ ok: false });
+      }
+    });
+
+    socket.on('disconnect', () => {
+      leave(socket, true);
+      const u2 = socket.data.user;
+      if (u2) io.to('user:' + u2.id).emit('friends-changed'); // presence changed
+    });
   });
 
   setInterval(() => io.emit('online', io.engine.clientsCount), 5000).unref();

@@ -282,3 +282,26 @@ dialog h3 { font-size: 1.25rem; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Friends ---------- */
+.friends-shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 340px 1fr; gap: 16px; padding-top: 16px; padding-bottom: 16px; width: 100%; }
+.friends-list { align-self: stretch; padding: 18px; box-shadow: none; overflow-y: auto; min-height: 0; }
+.f-section { margin-bottom: 18px; }
+.f-title { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.f-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border-radius: 10px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.f-row:hover { background: var(--surface-2); }
+.f-row.active { background: var(--accent-soft); }
+.f-row .meta { flex: 1; min-width: 0; }
+.f-row .nm { font-weight: 700; line-height: 1.2; }
+.f-row .sub { font-size: 0.8rem; color: var(--muted); }
+.dot.off { background: var(--muted); }
+.badge-count { background: var(--accent); color: var(--on-accent); border-radius: 999px; font-size: 0.75rem; font-weight: 800; min-width: 20px; height: 20px; display: grid; place-items: center; padding: 0 6px; }
+.req { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.back-btn { display: none; }
+@media (max-width: 860px) {
+  .friends-shell { grid-template-columns: 1fr; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+  .friends-shell .convo { display: none; }
+  .friends-shell.show-convo .friends-list { display: none; }
+  .friends-shell.show-convo .convo { display: flex; }
+  .back-btn { display: inline-grid; }
+}

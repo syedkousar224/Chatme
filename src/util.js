@@ -59,4 +59,7 @@ const wrap = (fn) => (req, res) =>
 
 const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-module.exports = { COLORS, hashIp, ipFromSocket, setAuthCookie, publicUser, wrap, escapeRegex };
+// Same key for both users of a pair, whichever order the ids come in.
+const pairKey = (a, b) => [String(a), String(b)].sort().join('_');
+
+module.exports = { COLORS, hashIp, ipFromSocket, setAuthCookie, publicUser, wrap, escapeRegex, pairKey };

@@ -57,6 +57,10 @@ router.delete(
     if (!(await bcrypt.compare(password, req.user.passwordHash)))
       return res.status(400).json({ error: 'Wrong password.' });
     const id = req.user._id;
+    const Friendship = require('../models/Friendship');
+    const Message = require('../models/Message');
+    await Friendship.deleteMany({ $or: [{ from: id }, { to: id }] });
+    await Message.deleteMany({ $or: [{ from: id }, { to: id }] });
     await req.user.deleteOne();
     res.clearCookie('token');
     const sockets = req.app.get('sockets');

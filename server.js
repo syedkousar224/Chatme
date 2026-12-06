@@ -68,6 +68,7 @@ const contactLimiter = rateLimit({
 
 app.use('/api/auth', authLimiter, require('./src/routes/auth'));
 app.use('/api/me', require('./src/routes/me'));
+app.use('/api/friends', require('./src/routes/friends'));
 app.use('/api/admin', require('./src/routes/admin'));
 app.use('/api/contact', contactLimiter, require('./src/routes/contact'));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));

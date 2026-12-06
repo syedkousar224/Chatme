@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friends · Chatme</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="friends" class="app-page">
+<div id="site-header"></div>
+
+<main class="container friends-shell" id="shell">
+  <aside class="card friends-list" aria-label="Friends">
+    <div id="requests"></div>
+    <div class="f-section">
+      <h2 class="f-title">Friends</h2>
+      <div id="friend-list"></div>
+    </div>
+    <div id="outgoing"></div>
+    <p class="hint">To add someone, press <strong>Add friend</strong> while you are chatting with them. They need an account too.</p>
+  </aside>
+
+  <section class="chat-main convo" aria-label="Conversation">
+    <div class="chat-head">
+      <button class="icon-btn back-btn" id="back" type="button" aria-label="Back to friends">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="partner">
+        <span id="c-avatar"></span>
+        <div style="min-width:0">
+          <div class="name" id="c-name">Select a friend</div>
+          <div class="status" id="c-status"></div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="remove-btn" type="button" hidden>Remove</button>
+      <button class="btn btn-outline-danger btn-sm" id="report-btn" type="button" hidden>Report</button>
+    </div>
+
+    <div class="messages-wrap">
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <div class="empty" id="c-empty">
+        <div>
+          <h3>Your messages</h3>
+          <p style="margin:0">Pick a friend on the left to start talking.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <textarea id="msg" rows="1" maxlength="500" placeholder="Write a message" aria-label="Message" disabled></textarea>
+      <button class="btn btn-primary" id="send" type="button" disabled>Send</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="report-dialog">
+  <h3>Report this friend</h3>
+  <p class="muted small">Your friendship ends and the last messages are sent to moderators for review.</p>
+  <div class="field">
+    <label class="label" for="report-reason">Reason</label>
+    <select id="report-reason">
+      <option value="harassment">Harassment or bullying</option>
+      <option value="sexual">Sexual or explicit content</option>
+      <option value="minor">Seems to be under 18</option>
+      <option value="hate">Hate speech</option>
+      <option value="spam">Spam, ads or scams</option>
+      <option value="other">Something else</option>
+    </select>
+  </div>
+  <div class="field">
+    <label class="label" for="report-details">Details <span class="muted">(optional)</span></label>
+    <textarea id="report-details" rows="3" maxlength="300"></textarea>
+  </div>
+  <div class="dialog-actions">
+    <button class="btn btn-ghost" id="report-cancel" type="button">Cancel</button>
+    <button class="btn btn-danger" id="report-send" type="button">Send report</button>
+  </div>
+</dialog>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/friends.js"></script>
+</body>
+</html>

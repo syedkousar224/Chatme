@@ -36,7 +36,7 @@
     let unread = 0;
 
     const el = {
-      primary: $('primary'), report: $('report-btn'), msg: $('msg'), send: $('send'),
+      primary: $('primary'), report: $('report-btn'), friend: $('friend-btn'), msg: $('msg'), send: $('send'),
       messages: $('messages'), empty: $('empty'), spinner: $('empty-spinner'),
       emptyTitle: $('empty-title'), emptyText: $('empty-text'),
       pName: $('partner-name'), pStatus: $('partner-status'), pAvatar: $('partner-avatar'),
@@ -60,6 +60,7 @@
       const chatting = next === 'chatting';
       el.msg.disabled = el.send.disabled = !chatting;
       el.report.hidden = !chatting;
+      el.friend.hidden = !chatting;
       el.primary.disabled = next === 'connecting';
       el.primary.textContent = { connecting: 'Start chat', idle: 'Start chat', waiting: 'Cancel', chatting: 'Next', ended: 'New chat' }[next];
 
@@ -174,6 +175,8 @@
       socket.on('waiting', () => setState('waiting'));
       socket.on('matched', (p) => {
         partner = p;
+        el.friend.textContent = 'Add friend';
+        el.friend.disabled = false;
         el.messages.replaceChildren();
         setState('chatting');
         sys('You are connected to ' + p.name + '. Say hi.');
@@ -190,6 +193,39 @@
         el.typing.textContent = '';
         sys((partner ? partner.name : 'The other person') + ' left the chat.');
         setState('ended');
+      });
+
+      // friends
+      socket.on('friend-request', (d) => {
+        const line = h('div', { class: 'sys' }, '@' + d.user.username + ' sent you a friend request. ');
+        const accept = h('button', { class: 'btn btn-primary btn-sm', type: 'button' }, 'Accept');
+        const decline = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', style: 'margin-left:6px' }, 'Decline');
+        const respond = async (action) => {
+          accept.disabled = decline.disabled = true;
+          try {
+            await App.api('/friends/requests/' + d.id + '/' + action, 'POST');
+            line.textContent = action === 'accept' ? 'You are now friends with @' + d.user.username + '.' : 'Request declined.';
+          } catch (e) {
+            toast(e.message, 'error');
+            accept.disabled = decline.disabled = false;
+          }
+        };
+        accept.addEventListener('click', () => respond('accept'));
+        decline.addEventListener('click', () => respond('decline'));
+        line.appendChild(accept);
+        line.appendChild(decline);
+        el.messages.appendChild(line);
+        scrollDown();
+        notify();
+      });
+      socket.on('friend-accepted', (d) => {
+        toast('You and ' + d.user.username + ' are now friends.');
+        if (d.user.username && partner) { el.friend.textContent = 'Friends'; el.friend.disabled = true; }
+      });
+      socket.on('dm', (m) => {
+        if (m.from === (user && user.id)) return;
+        toast(m.fromName + ': ' + m.text.slice(0, 50));
+        notify();
       });
     }
 
@@ -211,6 +247,34 @@
       if (!myTyping) { myTyping = true; socket.emit('typing', true); }
       clearTimeout(typingTimer);
       typingTimer = setTimeout(stopTyping, 1500);
+    });
+
+    // add friend
+    el.friend.addEventListener('click', () => {
+      if (!user) { toast('Log in or create an account to add friends.', 'error'); return; }
+      if (state !== 'chatting' || !partner) return;
+      if (!confirm('Send ' + partner.name + ' a friend request? This shares your username with them.')) return;
+      el.friend.disabled = true;
+      socket.emit('friend-request', (ack) => {
+        if (ack && ack.ok) {
+          if (ack.status === 'friends') {
+            el.friend.textContent = 'Friends';
+            toast('You are friends. Open the Friends page to message them.');
+          } else {
+            el.friend.textContent = 'Request sent';
+            sys('Friend request sent. They can accept it from this chat or the Friends page.');
+          }
+          return;
+        }
+        el.friend.disabled = false;
+        const why = ack && ack.reason;
+        toast(
+          why === 'guest' ? 'This person is chatting as a guest, so they cannot be added.'
+          : why === 'login' ? 'Log in or create an account to add friends.'
+          : why === 'rate' ? 'Slow down a little.'
+          : 'Could not send the request.',
+          'error');
+      });
     });
 
     // report dialog

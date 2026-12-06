@@ -9,6 +9,7 @@ Random one-to-one text chat with accounts, profiles, settings, reports and an ad
 | `/` | Home |
 | `/chat` | Chat |
 | `/login`, `/signup` | Accounts |
+| `/friends` | Friend requests, friend list and private messages (needs login) |
 | `/profile` | Profile (needs login) |
 | `/settings` | Settings (needs login) |
 | `/admin` | Moderation panel (admin only) |

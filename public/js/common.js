@@ -134,7 +134,7 @@
   function buildHeader(user) {
     const path = location.pathname.replace(/\/$/, '') || '/';
     const link = (href, label) => h('a', { href, class: path === href ? 'active' : '' }, label);
-    const nav = h('nav', { class: 'nav', id: 'nav' }, link('/', 'Home'), link('/chat', 'Chat'), link('/rules', 'Rules'), link('/about', 'About'));
+    const nav = h('nav', { class: 'nav', id: 'nav' }, link('/', 'Home'), link('/chat', 'Chat'), user ? link('/friends', 'Friends') : null, link('/rules', 'Rules'), link('/about', 'About'));
 
     const logo = h('a', { href: '/', class: 'logo', 'aria-label': 'Chatme home' });
     logo.innerHTML = LOGO_SVG + '<span>Chatme</span>';
