@@ -1,84 +1,95 @@
-const express = require('express');
+require('dotenv').config();
+const path = require('path');
 const http = require('http');
+const express = require('express');
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+const rateLimit = require('express-rate-limit');
+const mongoose = require('mongoose');
 const { Server } = require('socket.io');
 
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server);
+const { attachUser } = require('./src/middleware');
+const { publicUser } = require('./src/util');
+const setupSockets = require('./src/sockets');
 
-app.use(express.static('public'));
-
-let waiting = null;            // one user waiting for a partner
-const partners = new Map();    // socket.id -> partner socket
-const lastMsg = new Map();     // socket.id -> timestamp (rate limit)
-
-function pair(a, b) {
-  partners.set(a.id, b);
-  partners.set(b.id, a);
-  a.emit('matched');
-  b.emit('matched');
-}
-
-function leave(socket, notify = true) {
-  if (waiting === socket) waiting = null;
-  const partner = partners.get(socket.id);
-  if (partner) {
-    partners.delete(socket.id);
-    partners.delete(partner.id);
-    if (notify) partner.emit('partner-left');
+for (const key of ['MONGODB_URI', 'JWT_SECRET']) {
+  if (!process.env[key]) {
+    console.error(`Missing environment variable: ${key}. Add it in Render (Environment tab) or in a local .env file.`);
+    process.exit(1);
   }
 }
 
-io.on('connection', (socket) => {
-  io.emit('online', io.engine.clientsCount);
+const app = express();
+app.set('trust proxy', 1);
+const server = http.createServer(app);
+const io = new Server(server);
+app.set('io', io);
 
-  socket.on('find', () => {
-    leave(socket);
-    if (waiting && waiting !== socket && waiting.connected) {
-      const other = waiting;
-      waiting = null;
-      pair(socket, other);
-    } else {
-      waiting = socket;
-      socket.emit('waiting');
-    }
-  });
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+        imgSrc: ["'self'", 'data:'],
+        connectSrc: ["'self'", 'ws:', 'wss:'],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+  })
+);
+app.use(express.json({ limit: '20kb' }));
+app.use(cookieParser());
 
-  socket.on('message', (text) => {
-    const partner = partners.get(socket.id);
-    if (!partner || typeof text !== 'string') return;
+// ---- API ----
+app.use('/api', attachUser);
+app.get('/api/session', (req, res) => res.json({ user: req.user ? publicUser(req.user) : null }));
+app.get('/api/online', (req, res) => res.json({ online: io.engine.clientsCount }));
 
-    // basic spam protection: max 1 message per 400ms
-    const now = Date.now();
-    if (now - (lastMsg.get(socket.id) || 0) < 400) return;
-    lastMsg.set(socket.id, now);
-
-    const clean = text.trim().slice(0, 500);
-    if (clean) partner.emit('message', clean);
-  });
-
-  socket.on('typing', (isTyping) => {
-    const partner = partners.get(socket.id);
-    if (partner) partner.emit('typing', !!isTyping);
-  });
-
-  socket.on('report', () => {
-    const partner = partners.get(socket.id);
-    if (partner) {
-      // In a real site, save this to a database and review it.
-      console.log(`REPORT: ${socket.id} reported ${partner.id} at ${new Date().toISOString()}`);
-      socket.emit('reported');
-    }
-  });
-
-  socket.on('leave', () => leave(socket));
-
-  socket.on('disconnect', () => {
-    leave(socket);
-    lastMsg.delete(socket.id);
-    io.emit('online', io.engine.clientsCount);
-  });
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many attempts. Please try again in a few minutes.' },
+});
+const contactLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'You have sent too many messages. Please try again later.' },
 });
 
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Running on http://localhost:${PORT}`));
+app.use('/api/auth', authLimiter, require('./src/routes/auth'));
+app.use('/api/me', require('./src/routes/me'));
+app.use('/api/admin', require('./src/routes/admin'));
+app.use('/api/contact', contactLimiter, require('./src/routes/contact'));
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
+
+// ---- Pages ----
+app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
+app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
+
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Bad request.' });
+  console.error(err);
+  res.status(500).json({ error: 'Server error.' });
+});
+
+mongoose
+  .connect(process.env.MONGODB_URI)
+  .then(() => {
+    app.set('sockets', setupSockets(io));
+    const PORT = process.env.PORT || 3000;
+    server.listen(PORT, () => console.log(`Chatme running on port ${PORT}`));
+  })
+  .catch((err) => {
+    console.error('Could not connect to the database:', err.message);
+    process.exit(1);
+  });

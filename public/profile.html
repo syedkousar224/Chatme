@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your profile · Chatme</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="profile">
+<div id="site-header"></div>
+
+<main class="container page">
+  <h1 style="font-size:2rem">Your profile</h1>
+  <p class="muted">This is what people see if you turn on profile sharing.</p>
+
+  <div class="profile-grid">
+    <aside class="card">
+      <div style="text-align:center">
+        <span id="pv-avatar"></span>
+        <div class="strong" style="font-size:1.2rem;margin-top:12px" id="pv-name"></div>
+        <div class="muted small" id="pv-bio" style="margin-top:4px"></div>
+        <div class="muted small" id="pv-since" style="margin-top:8px"></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="pv-chats">0</b><span class="muted small">Chats</span></div>
+        <div class="stat"><b id="pv-msgs">0</b><span class="muted small">Messages</span></div>
+      </div>
+    </aside>
+
+    <section class="card">
+      <div class="alert info" id="share-note"></div>
+      <form id="profile-form" novalidate>
+        <div class="field">
+          <label class="label" for="bio">Bio</label>
+          <textarea id="bio" rows="3" maxlength="160" placeholder="A line about you"></textarea>
+          <div class="hint"><span id="bio-count">0</span>/160</div>
+        </div>
+        <div class="field">
+          <span class="label">Avatar colour</span>
+          <div class="swatches" id="swatches" role="radiogroup" aria-label="Avatar colour"></div>
+        </div>
+        <div class="field">
+          <label class="label" for="tag-input">Interests <span class="muted">(up to 5)</span></label>
+          <div class="tags-input" id="tags"><input type="text" id="tag-input" maxlength="24" autocomplete="off"></div>
+          <div class="hint">Used to find people with something in common.</div>
+        </div>
+        <button class="btn btn-primary" type="submit" id="save">Save changes</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="/js/common.js"></script>
+<script src="/js/profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatme: talk to someone new</title>
+<meta name="description" content="Chatme pairs you with a random person for a one-on-one text conversation. Free, anonymous by default and moderated.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="home">
+<div id="site-header"></div>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Free &middot; Text only &middot; 18+</span>
+        <h1>Talk to someone you haven't met yet.</h1>
+        <p class="lead">Chatme pairs you with one random person for a text conversation. No downloads, no video, and you stay anonymous unless you choose otherwise.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href="/chat">Start chatting</a>
+          <a class="btn btn-ghost btn-lg" href="/signup" data-guest-only>Create a free account</a>
+        </div>
+        <span class="muted small" id="online-line" hidden><span class="dot"></span><strong id="online-count">0</strong> people chatting right now</span>
+      </div>
+
+      <div class="card demo" aria-hidden="true">
+        <div class="demo-head">
+          <span class="avatar" style="background:#7c3aed">Q</span>
+          <div>
+            <div class="strong">quiet heron</div>
+            <div class="muted small"><span class="dot"></span>Connected</div>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="sys">You're connected to quiet heron. Say hi.</div>
+          <div class="bubble them">Hi! Anyone else awake at this hour?</div>
+          <div class="bubble me">Always. What are you up to?</div>
+          <div class="bubble them">Reading about how bridges stay up. Weirdly relaxing.</div>
+          <div class="bubble me">Okay, that's a topic. Go on.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="container">
+      <div class="section-head">
+        <h2>How it works</h2>
+        <p class="muted">Three steps, no setup.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card feature"><div class="step-num">01</div><h3>Press start</h3><p>Add a few interests if you like. You'll be paired with someone who shares one when that's possible.</p></div>
+        <div class="card feature"><div class="step-num">02</div><h3>Say hello</h3><p>You talk one-on-one. You both get a random name like "quiet heron" unless you choose to share a profile.</p></div>
+        <div class="card feature"><div class="step-num">03</div><h3>Move on any time</h3><p>Press Next to meet someone else, or Report if something isn't right. Leaving is always one click.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="container">
+      <div class="section-head">
+        <h2>Made to be safer than the old random chat sites</h2>
+        <p class="muted">Anonymous chat only works when people feel safe, so moderation is part of the product.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card feature"><h3>Anonymous by default</h3><p>Guests and members both get a random name. Sharing your username and bio is a setting you turn on yourself.</p></div>
+        <div class="card feature"><h3>Reports that get reviewed</h3><p>When you report someone, the last messages of that chat go to a moderator who can dismiss the report or ban the person.</p></div>
+        <div class="card feature"><h3>18+ only</h3><p>Everyone confirms they are an adult before chatting, and reports about people who seem underage are treated as urgent.</p></div>
+        <div class="card feature"><h3>Interest matching</h3><p>Add up to five interests and Chatme prefers people who share them, so conversations start with something in common.</p></div>
+        <div class="card feature"><h3>Optional account</h3><p>Chat as a guest, or create an account for a profile, saved interests, settings and chat stats.</p></div>
+        <div class="card feature"><h3>Light and dark</h3><p>Pick a theme that suits you, or let it follow your device. It works on phones and desktops.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="container">
+      <div class="section-head"><h2>Questions</h2></div>
+      <div class="faq">
+        <details><summary>Is Chatme free?</summary><p>Yes. There is nothing to pay and nothing to download. It runs in your browser.</p></details>
+        <details><summary>Do I need an account?</summary><p>No. You can chat as a guest. An account lets you keep a profile, saved interests and settings.</p></details>
+        <details><summary>Are my chats saved?</summary><p>No. Messages are passed between the two of you and are not stored. If you report someone, the last messages of that chat are sent to moderators so they can review it.</p></details>
+        <details><summary>What if someone is rude or inappropriate?</summary><p>Press Report, pick a reason and the chat ends right away. Read the <a href="/rules">community rules</a> to see what isn't allowed.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <h2>Ready to say hi?</h2>
+    <p>It takes about ten seconds to start.</p>
+    <a class="btn btn-primary btn-lg" href="/chat">Start chatting</a>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="/js/common.js"></script>
+<script src="/js/home.js"></script>
+</body>
+</html>

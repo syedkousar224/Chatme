@@ -1,0 +1,258 @@
+(function () {
+  const { h, toast, avatar } = App;
+
+  App.ready.then((user) => {
+    const $ = (id) => document.getElementById(id);
+    const settings = user ? user.settings : { sound: true, showTyping: true, enterToSend: true };
+
+    // Interests sidebar: open on desktop, collapsed on phones
+    const side = $('side');
+    const mq = window.matchMedia('(min-width: 861px)');
+    const syncSide = () => { side.open = mq.matches; };
+    syncSide();
+    mq.addEventListener('change', syncSide);
+
+    let savedGuest = [];
+    try { savedGuest = JSON.parse(localStorage.getItem('guestInterests') || '[]'); } catch (e) { /* ignore */ }
+    const tags = App.tagsInput($('tags'), {
+      max: 5,
+      initial: user ? user.interests : savedGuest,
+      onChange: (t) => {
+        if (!user) { try { localStorage.setItem('guestInterests', JSON.stringify(t)); } catch (e) { /* ignore */ } }
+      },
+    });
+    if (!user) {
+      $('side-account').textContent = 'Create an account';
+      $('side-account').href = '/signup?next=/chat';
+    }
+
+    // ---- state ----
+    let socket = null;
+    let state = 'connecting'; // connecting | idle | waiting | chatting | ended
+    let partner = null;
+    let me = null;
+    let myTyping = false;
+    let typingTimer = null;
+    let unread = 0;
+
+    const el = {
+      primary: $('primary'), report: $('report-btn'), msg: $('msg'), send: $('send'),
+      messages: $('messages'), empty: $('empty'), spinner: $('empty-spinner'),
+      emptyTitle: $('empty-title'), emptyText: $('empty-text'),
+      pName: $('partner-name'), pStatus: $('partner-status'), pAvatar: $('partner-avatar'),
+      typing: $('typing'),
+    };
+
+    function renderPartner() {
+      if (state === 'chatting' && partner) {
+        el.pAvatar.replaceChildren(avatar(partner.name, partner.color));
+        el.pName.textContent = partner.name;
+        el.pStatus.textContent = partner.bio || (partner.member ? 'Member' : 'Anonymous');
+      } else {
+        el.pAvatar.replaceChildren(avatar('?', '#9ca3af'));
+        el.pName.textContent = partner && state === 'ended' ? partner.name : 'No one yet';
+        el.pStatus.textContent = state === 'ended' ? 'Left the chat' : state === 'waiting' ? 'Searching...' : 'Not connected';
+      }
+    }
+
+    function setState(next) {
+      state = next;
+      const chatting = next === 'chatting';
+      el.msg.disabled = el.send.disabled = !chatting;
+      el.report.hidden = !chatting;
+      el.primary.disabled = next === 'connecting';
+      el.primary.textContent = { connecting: 'Start chat', idle: 'Start chat', waiting: 'Cancel', chatting: 'Next', ended: 'New chat' }[next];
+
+      const showEmpty = next === 'connecting' || next === 'idle' || next === 'waiting';
+      el.empty.hidden = !showEmpty;
+      el.spinner.hidden = !(next === 'connecting' || next === 'waiting');
+      if (next === 'connecting') { el.emptyTitle.textContent = 'Connecting...'; el.emptyText.textContent = ''; }
+      if (next === 'idle') { el.emptyTitle.textContent = 'Ready when you are'; el.emptyText.textContent = 'Press Start chat to be paired with someone.'; }
+      if (next === 'waiting') { el.emptyTitle.textContent = 'Looking for someone...'; el.emptyText.textContent = 'This can take a moment if nobody else is online.'; }
+      renderPartner();
+      if (chatting) el.msg.focus();
+    }
+
+    function scrollDown() { el.messages.scrollTop = el.messages.scrollHeight; }
+    function sys(text) { el.messages.appendChild(h('div', { class: 'sys' }, text)); scrollDown(); }
+    function bubble(text, who) { el.messages.appendChild(h('div', { class: 'bubble ' + who }, text)); scrollDown(); }
+
+    function beep() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        beep.ctx = beep.ctx || new Ctx();
+        const o = beep.ctx.createOscillator();
+        const g = beep.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = 660;
+        g.gain.value = 0.05;
+        o.connect(g);
+        g.connect(beep.ctx.destination);
+        o.start();
+        o.stop(beep.ctx.currentTime + 0.12);
+      } catch (e) { /* audio not available */ }
+    }
+
+    function notify() {
+      const away = document.hidden || !document.hasFocus();
+      if (settings.sound && away) beep();
+      if (document.hidden) {
+        unread += 1;
+        document.title = '(' + unread + ') New message · Chatme';
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { unread = 0; document.title = 'Chat · Chatme'; }
+    });
+
+    function startSearch() {
+      el.messages.replaceChildren();
+      el.typing.textContent = '';
+      partner = null;
+      socket.emit('find', { interests: tags.get() });
+      setState('waiting');
+    }
+
+    function stopTyping() {
+      clearTimeout(typingTimer);
+      if (myTyping) { myTyping = false; socket.emit('typing', false); }
+    }
+
+    function autoGrow() {
+      el.msg.style.height = 'auto';
+      el.msg.style.height = Math.min(el.msg.scrollHeight, 120) + 'px';
+    }
+
+    function send() {
+      const text = el.msg.value.trim();
+      if (!text || state !== 'chatting') return;
+      socket.emit('message', text, (ack) => {
+        if (ack && ack.ok) bubble(text, 'me');
+        else {
+          toast('Message not sent. You may be sending too fast.', 'error');
+          if (!el.msg.value) el.msg.value = text;
+        }
+      });
+      el.msg.value = '';
+      autoGrow();
+      stopTyping();
+    }
+
+    function showBanned() {
+      $('shell').replaceChildren(h('div', { class: 'card', style: 'grid-column:1/-1;align-self:start;max-width:560px' },
+        h('h2', null, 'Access blocked'),
+        h('p', { class: 'muted' }, 'This account or connection has been blocked after a report. If you think this is a mistake, you can contact us.'),
+        h('a', { class: 'btn btn-primary', href: '/contact' }, 'Contact us')));
+    }
+
+    // ---- socket ----
+    function connect() {
+      socket = io();
+      setState('connecting');
+
+      socket.on('connect', () => setState('connecting'));
+      socket.on('connect_error', (err) => {
+        if (err && err.message === 'banned') { socket.disconnect(); showBanned(); }
+      });
+      socket.on('banned', showBanned);
+      socket.on('disconnect', () => {
+        if (state === 'chatting') sys('Connection lost. Reconnecting...');
+        partner = null;
+        setState('connecting');
+      });
+
+      socket.on('hello', (d) => {
+        me = d.identity;
+        $('me-avatar').replaceChildren(avatar(me.name, me.color));
+        $('me-name').textContent = me.name;
+        $('me-mode').textContent = d.sharing
+          ? 'Your profile is visible to people you chat with.'
+          : d.member ? 'Chatting anonymously. You can share your profile in Settings.' : 'Guest. Chatting anonymously.';
+        setState('idle');
+      });
+      socket.on('online', (n) => { $('online-count').textContent = n; });
+      socket.on('waiting', () => setState('waiting'));
+      socket.on('matched', (p) => {
+        partner = p;
+        el.messages.replaceChildren();
+        setState('chatting');
+        sys('You are connected to ' + p.name + '. Say hi.');
+      });
+      socket.on('message', (d) => {
+        bubble(d.text, 'them');
+        el.typing.textContent = '';
+        notify();
+      });
+      socket.on('typing', (on) => {
+        el.typing.textContent = on && partner ? partner.name + ' is typing...' : '';
+      });
+      socket.on('partner-left', () => {
+        el.typing.textContent = '';
+        sys((partner ? partner.name : 'The other person') + ' left the chat.');
+        setState('ended');
+      });
+    }
+
+    // ---- controls ----
+    el.primary.addEventListener('click', () => {
+      if (state === 'connecting') return;
+      if (state === 'waiting') { socket.emit('leave'); setState('idle'); return; }
+      startSearch();
+    });
+    el.send.addEventListener('click', send);
+    el.msg.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const submit = settings.enterToSend ? !e.shiftKey : e.ctrlKey || e.metaKey;
+      if (submit) { e.preventDefault(); send(); }
+    });
+    el.msg.addEventListener('input', () => {
+      autoGrow();
+      if (state !== 'chatting') return;
+      if (!myTyping) { myTyping = true; socket.emit('typing', true); }
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(stopTyping, 1500);
+    });
+
+    // report dialog
+    const rd = $('report-dialog');
+    el.report.addEventListener('click', () => { $('report-details').value = ''; rd.showModal(); });
+    $('report-cancel').addEventListener('click', () => rd.close());
+    $('report-send').addEventListener('click', () => {
+      const btn = $('report-send');
+      btn.disabled = true;
+      socket.emit('report', { reason: $('report-reason').value, details: $('report-details').value }, (ack) => {
+        btn.disabled = false;
+        rd.close();
+        if (ack && ack.ok) {
+          toast('Report sent. Thank you.');
+          el.typing.textContent = '';
+          sys('You reported this chat. It has ended.');
+          setState('ended');
+        } else {
+          toast('Could not send the report. Try again.', 'error');
+        }
+      });
+    });
+
+    // age gate for guests (accounts confirmed their age at sign-up)
+    let ageOk = false;
+    try { ageOk = localStorage.getItem('ageOk') === '1'; } catch (e) { /* ignore */ }
+    if (!user && !ageOk) {
+      const ad = $('age-dialog');
+      ad.addEventListener('cancel', (e) => e.preventDefault());
+      $('age-check').addEventListener('change', (e) => { $('age-go').disabled = !e.target.checked; });
+      $('age-go').addEventListener('click', () => {
+        try { localStorage.setItem('ageOk', '1'); } catch (e) { /* ignore */ }
+        ad.close();
+        connect();
+      });
+      setState('connecting');
+      el.emptyTitle.textContent = 'Waiting for you';
+      el.emptyText.textContent = '';
+      el.spinner.hidden = true;
+      ad.showModal();
+    } else {
+      connect();
+    }
+  });
+})();

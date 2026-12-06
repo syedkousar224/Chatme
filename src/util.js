@@ -1,0 +1,62 @@
+const crypto = require('crypto');
+const jwt = require('jsonwebtoken');
+
+const COLORS = ['#0d9488', '#2563eb', '#d97706', '#dc2626', '#7c3aed', '#db2777', '#4b5563', '#16a34a'];
+
+function hashIp(ip) {
+  return crypto
+    .createHash('sha256')
+    .update((process.env.IP_SALT || 'chatme') + String(ip || ''))
+    .digest('hex')
+    .slice(0, 32);
+}
+
+function ipFromSocket(socket) {
+  const fwd = socket.handshake.headers['x-forwarded-for'];
+  if (fwd) return String(fwd).split(',')[0].trim();
+  return socket.handshake.address;
+}
+
+function setAuthCookie(res, user) {
+  const token = jwt.sign({ id: String(user._id) }, process.env.JWT_SECRET, { expiresIn: '30d' });
+  res.cookie('token', token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: !!(res.req && res.req.secure),
+    maxAge: 30 * 24 * 60 * 60 * 1000,
+  });
+}
+
+function publicUser(u) {
+  const s = u.settings || {};
+  const st = u.stats || {};
+  return {
+    id: String(u._id),
+    username: u.username,
+    email: u.email,
+    bio: u.bio,
+    avatarColor: u.avatarColor,
+    interests: u.interests || [],
+    role: u.role,
+    createdAt: u.createdAt,
+    settings: {
+      theme: s.theme || 'system',
+      sound: s.sound !== false,
+      showTyping: s.showTyping !== false,
+      enterToSend: s.enterToSend !== false,
+      shareProfile: !!s.shareProfile,
+    },
+    stats: { chats: st.chats || 0, messages: st.messages || 0 },
+  };
+}
+
+// Wraps async route handlers so errors become a clean 500 response.
+const wrap = (fn) => (req, res) =>
+  Promise.resolve(fn(req, res)).catch((err) => {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  });
+
+const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+module.exports = { COLORS, hashIp, ipFromSocket, setAuthCookie, publicUser, wrap, escapeRegex };

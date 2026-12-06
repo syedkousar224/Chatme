@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact · Chatme</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="contact">
+<div id="site-header"></div>
+
+<main class="auth-wrap">
+  <div class="card auth-card" style="max-width:520px">
+    <h1>Contact us</h1>
+    <p class="muted">Questions, feedback, or a ban you think was a mistake. We read every message.</p>
+    <div class="alert" id="form-error" hidden></div>
+    <div class="alert info" id="form-ok" hidden>Thanks. Your message was sent.</div>
+    <form id="contact-form" novalidate>
+      <div class="field">
+        <label class="label" for="name">Your name</label>
+        <input type="text" id="name" maxlength="60" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label class="label" for="email">Email</label>
+        <input type="email" id="email" maxlength="120" autocomplete="email" required>
+        <div class="hint">So we can reply to you.</div>
+      </div>
+      <div class="field">
+        <label class="label" for="message">Message</label>
+        <textarea id="message" rows="5" maxlength="1000" required></textarea>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Send message</button>
+    </form>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="/js/common.js"></script>
+<script src="/js/contact.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Chatme</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="settings">
+<div id="site-header"></div>
+
+<main class="container page page-narrow">
+  <h1 style="font-size:2rem">Settings</h1>
+  <p class="muted">Changes save automatically.</p>
+
+  <div class="stack">
+    <section class="card">
+      <h3>Appearance</h3>
+      <div class="setting">
+        <div><div class="strong">Theme</div><div class="desc">Follow your device or pick one.</div></div>
+        <div class="seg" id="theme-seg" role="group" aria-label="Theme">
+          <button type="button" data-theme-value="system">System</button>
+          <button type="button" data-theme-value="light">Light</button>
+          <button type="button" data-theme-value="dark">Dark</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Privacy</h3>
+      <div class="setting">
+        <div><div class="strong">Share my profile in chats</div><div class="desc">Show your username, colour and bio instead of a random name. Off by default.</div></div>
+        <label class="switch"><input type="checkbox" id="s-shareProfile" aria-label="Share my profile in chats"><span></span></label>
+      </div>
+      <div class="setting">
+        <div><div class="strong">Show when I'm typing</div><div class="desc">Let the other person see a typing indicator.</div></div>
+        <label class="switch"><input type="checkbox" id="s-showTyping" aria-label="Show when I'm typing"><span></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Chat</h3>
+      <div class="setting">
+        <div><div class="strong">Message sound</div><div class="desc">Play a soft sound when a message arrives while this tab is in the background.</div></div>
+        <label class="switch"><input type="checkbox" id="s-sound" aria-label="Message sound"><span></span></label>
+      </div>
+      <div class="setting">
+        <div><div class="strong">Press Enter to send</div><div class="desc">When off, use Ctrl+Enter (or Cmd+Enter) to send and Enter for a new line.</div></div>
+        <label class="switch"><input type="checkbox" id="s-enterToSend" aria-label="Press Enter to send"><span></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Account</h3>
+      <p class="muted small" id="acct-line"></p>
+      <div class="alert" id="pw-error" hidden></div>
+      <form id="pw-form" novalidate>
+        <div class="field">
+          <label class="label" for="pw-current">Current password</label>
+          <input type="password" id="pw-current" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+          <label class="label" for="pw-new">New password</label>
+          <input type="password" id="pw-new" autocomplete="new-password" minlength="8" required>
+          <div class="hint">At least 8 characters.</div>
+        </div>
+        <button class="btn btn-ghost" type="submit">Change password</button>
+      </form>
+    </section>
+
+    <section class="card danger-zone">
+      <h3>Delete account</h3>
+      <p class="muted small">This permanently deletes your account, profile and settings. It cannot be undone.</p>
+      <div class="alert" id="del-error" hidden></div>
+      <form id="del-form" novalidate>
+        <div class="field">
+          <label class="label" for="del-pw">Enter your password to confirm</label>
+          <input type="password" id="del-pw" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-outline-danger" type="submit">Delete my account</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="/js/common.js"></script>
+<script src="/js/settings.js"></script>
+</body>
+</html>

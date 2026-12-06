@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create account · Chatme</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="signup">
+<div id="site-header"></div>
+
+<main class="auth-wrap">
+  <div class="card auth-card">
+    <h1>Create your account</h1>
+    <p class="muted">Free. You still chat anonymously unless you choose to share your profile.</p>
+    <div class="alert" id="form-error" hidden></div>
+    <form id="auth-form" novalidate>
+      <div class="field">
+        <label class="label" for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" minlength="3" maxlength="20" required>
+        <div class="hint">3 to 20 characters: letters, numbers, underscore.</div>
+      </div>
+      <div class="field">
+        <label class="label" for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label class="label" for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="new-password" data-pw minlength="8" required>
+        <div class="hint">At least 8 characters.</div>
+      </div>
+      <div class="field">
+        <label class="label" for="confirm">Confirm password</label>
+        <input type="password" id="confirm" name="confirm" autocomplete="new-password" data-pw required>
+      </div>
+      <label class="check"><input type="checkbox" id="show-pw"><span>Show passwords</span></label>
+      <label class="check"><input type="checkbox" name="age" required><span>I am 18 or older.</span></label>
+      <label class="check"><input type="checkbox" name="terms" required><span>I agree to the <a href="/terms" target="_blank" rel="noopener">terms</a>, <a href="/privacy" target="_blank" rel="noopener">privacy policy</a> and <a href="/rules" target="_blank" rel="noopener">community rules</a>.</span></label>
+      <button class="btn btn-primary btn-block" type="submit">Create account</button>
+    </form>
+    <p class="muted small" style="margin:18px 0 0">Already have an account? <a id="switch-link" href="/login">Log in</a></p>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="/js/common.js"></script>
+<script src="/js/auth.js"></script>
+</body>
+</html>
