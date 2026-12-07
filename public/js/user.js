@@ -88,7 +88,7 @@ App.ready.then(async (me) => {
   async function load(reset) {
     more.disabled = true;
     try {
-      const q = new URLSearchParams({ user: u.id });
+      const q = new URLSearchParams({ user: u.username });
       if (!reset && next) q.set('before', next);
       const d = await api('/feed?' + q.toString());
       if (reset) timeline.replaceChildren();

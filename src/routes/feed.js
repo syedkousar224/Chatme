@@ -78,7 +78,9 @@ router.get(
     if (before && !isNaN(before)) filter.createdAt = { $lt: before };
 
     if (req.query.user) {
-      const u = await User.findOne({ username: String(req.query.user).toLowerCase(), banned: false }).select('_id').lean();
+      const key = String(req.query.user);
+      const q = /^[a-f0-9]{24}$/i.test(key) ? { _id: key } : { username: key.toLowerCase() };
+      const u = await User.findOne({ ...q, banned: false }).select('_id').lean();
       if (!u) return res.json({ posts: [], next: null });
       filter.author = u._id;
     } else if (tab === 'following') {
