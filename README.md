@@ -10,7 +10,10 @@ Random one-to-one text chat with accounts, profiles, settings, reports and an ad
 | `/chat` | Chat |
 | `/login`, `/signup` | Accounts |
 | `/friends` | Friend requests, friend list and private messages (needs login) |
-| `/profile` | Profile (needs login) |
+| `/feed` | Public feed: post, like, comment, save, follow, share (reading is public, writing needs login) |
+| `/post/:id` | A single post with its comments |
+| `/u/:username` | Public profile with posts, follow and friend buttons (needs login) |
+| `/profile` | Profile with 30 selectable shapes and colours (needs login) |
 | `/settings` | Settings (needs login) |
 | `/admin` | Moderation panel (admin only) |
 | `/rules`, `/terms`, `/privacy`, `/about`, `/contact` | Info pages |

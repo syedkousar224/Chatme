@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const bcrypt = require('bcryptjs');
 const { requireAuth } = require('../middleware');
-const { publicUser, COLORS, wrap } = require('../util');
+const { publicUser, COLORS, ICON_KEYS, wrap } = require('../util');
 
 router.use(requireAuth);
 
@@ -12,6 +12,7 @@ router.patch(
     const b = req.body || {};
     if (typeof b.bio === 'string') u.bio = b.bio.trim().slice(0, 160);
     if (COLORS.includes(b.avatarColor)) u.avatarColor = b.avatarColor;
+    if (typeof b.avatarIcon === 'string' && (b.avatarIcon === '' || ICON_KEYS.includes(b.avatarIcon))) u.avatarIcon = b.avatarIcon;
     if (Array.isArray(b.interests)) {
       u.interests = [
         ...new Set(b.interests.map((s) => String(s).trim().toLowerCase().slice(0, 24)).filter(Boolean)),
@@ -28,7 +29,7 @@ router.patch(
     const u = req.user;
     const b = req.body || {};
     if (['system', 'light', 'dark'].includes(b.theme)) u.set('settings.theme', b.theme);
-    for (const key of ['sound', 'showTyping', 'enterToSend', 'shareProfile']) {
+    for (const key of ['sound', 'showTyping', 'enterToSend', 'shareProfile', 'searchable']) {
       if (typeof b[key] === 'boolean') u.set('settings.' + key, b[key]);
     }
     await u.save();
@@ -61,6 +62,7 @@ router.delete(
     const Message = require('../models/Message');
     await Friendship.deleteMany({ $or: [{ from: id }, { to: id }] });
     await Message.deleteMany({ $or: [{ from: id }, { to: id }] });
+    await require('../cleanup').deleteUserData(id);
     await req.user.deleteOne();
     res.clearCookie('token');
     const sockets = req.app.get('sockets');

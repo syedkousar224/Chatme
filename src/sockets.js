@@ -5,6 +5,7 @@ const Ban = require('./models/Ban');
 const Report = require('./models/Report');
 const Friendship = require('./models/Friendship');
 const Message = require('./models/Message');
+const { requestFriend } = require('./friendService');
 const { hashIp, ipFromSocket, COLORS, pairKey } = require('./util');
 
 const ADJ = ['quiet', 'sleepy', 'brisk', 'mellow', 'curious', 'plain', 'wandering', 'gentle', 'dusty', 'sunny',
@@ -34,8 +35,8 @@ module.exports = function setupSockets(io) {
   // Who the other person sees: the real profile (if the user chose to share it) or a random name.
   function identity(s) {
     const u = s.data.user;
-    if (u && u.settings.shareProfile) return { name: u.username, color: u.color, bio: u.bio, member: true };
-    return { name: s.data.nick, color: colorFor(s.data.nick), bio: '', member: false };
+    if (u && u.settings.shareProfile) return { name: u.username, color: u.color, icon: u.icon || '', bio: u.bio, member: true };
+    return { name: s.data.nick, color: colorFor(s.data.nick), icon: '', bio: '', member: false };
   }
 
   // ---- connection checks: bans and login ----
@@ -58,6 +59,7 @@ module.exports = function setupSockets(io) {
               username: u.username,
               bio: u.bio,
               color: u.avatarColor,
+              icon: u.avatarIcon || '',
               settings: u.settings || {},
             };
           }
@@ -214,7 +216,6 @@ module.exports = function setupSockets(io) {
     });
 
     // ---- friends: request from inside a chat ----
-    const cardOf = (x) => ({ id: x.id, username: x.username, avatarColor: x.color, bio: x.bio || '' });
 
     socket.on('friend-request', async (ack) => {
       const done = typeof ack === 'function' ? ack : () => {};
@@ -232,40 +233,8 @@ module.exports = function setupSockets(io) {
         if (now - (socket.data.lastFriendReq || 0) < 1500) return done({ ok: false, reason: 'rate' });
         socket.data.lastFriendReq = now;
 
-        const pair = pairKey(meU.id, otherU.id);
-        const sendRequest = (fr) =>
-          io.to('user:' + otherU.id).emit('friend-request', { id: String(fr._id), user: cardOf(meU) });
-
-        let fr = await Friendship.findOne({ pair });
-        if (!fr) {
-          fr = await Friendship.create({ pair, from: meU.id, to: otherU.id, status: 'pending' });
-          sendRequest(fr);
-          return done({ ok: true, status: 'pending' });
-        }
-        if (fr.status === 'accepted') return done({ ok: true, status: 'friends' });
-
-        if (fr.status === 'pending') {
-          if (String(fr.to) === meU.id) {
-            // they already asked you: sending a request back accepts it
-            fr.status = 'accepted';
-            await fr.save();
-            io.to('user:' + meU.id).to('user:' + otherU.id).emit('friends-changed');
-            io.to('user:' + otherU.id).emit('friend-accepted', { user: cardOf(meU) });
-            io.to('user:' + meU.id).emit('friend-accepted', { user: cardOf(otherU) });
-            return done({ ok: true, status: 'friends' });
-          }
-          return done({ ok: true, status: 'pending' });
-        }
-
-        // declined or removed: only the person who declined or removed may start it again
-        if (String(fr.to) === meU.id) {
-          fr.from = meU.id;
-          fr.to = otherU.id;
-          fr.status = 'pending';
-          await fr.save();
-          sendRequest(fr);
-        }
-        return done({ ok: true, status: 'pending' });
+        const status = await requestFriend(io, meU, otherU);
+        return done({ ok: true, status });
       } catch (e) {
         console.error(e);
         done({ ok: false });

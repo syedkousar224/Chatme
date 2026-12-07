@@ -14,13 +14,22 @@
 <body data-page="settings">
 <div id="site-header"></div>
 
-<main class="container page page-narrow">
-  <h1 style="font-size:2rem">Settings</h1>
+<main class="container shell3">
+  <aside class="col-left sticky hide-sm" aria-label="Sections">
+    <div class="card side-card">
+      <h2 class="side-title">Settings</h2>
+      <nav class="side-nav" style="margin-top:6px">
+        <a href="#appearance">Appearance</a><a href="#privacy">Privacy</a><a href="#chat">Chat</a><a href="#account">Account</a><a href="#delete">Delete account</a>
+      </nav>
+    </div>
+  </aside>
+  <div class="col-mid">
+  <h1 class="col-title" style="font-size:1.6rem">Settings</h1>
   <p class="muted">Changes save automatically.</p>
 
   <div class="stack">
     <section class="card">
-      <h3>Appearance</h3>
+      <h3 id="appearance">Appearance</h3>
       <div class="setting">
         <div><div class="strong">Theme</div><div class="desc">Follow your device or pick one.</div></div>
         <div class="seg" id="theme-seg" role="group" aria-label="Theme">
@@ -32,10 +41,14 @@
     </section>
 
     <section class="card">
-      <h3>Privacy</h3>
+      <h3 id="privacy">Privacy</h3>
       <div class="setting">
         <div><div class="strong">Share my profile in chats</div><div class="desc">Show your username, colour and bio instead of a random name. Off by default.</div></div>
         <label class="switch"><input type="checkbox" id="s-shareProfile" aria-label="Share my profile in chats"><span></span></label>
+      </div>
+      <div class="setting">
+        <div><div class="strong">Let people find me</div><div class="desc">Other members can search for your username, view your profile and send you friend requests. Turn off to hide from search.</div></div>
+        <label class="switch"><input type="checkbox" id="s-searchable" aria-label="Let people find me"><span></span></label>
       </div>
       <div class="setting">
         <div><div class="strong">Show when I'm typing</div><div class="desc">Let the other person see a typing indicator.</div></div>
@@ -44,7 +57,7 @@
     </section>
 
     <section class="card">
-      <h3>Chat</h3>
+      <h3 id="chat">Chat</h3>
       <div class="setting">
         <div><div class="strong">Message sound</div><div class="desc">Play a soft sound when a message arrives while this tab is in the background.</div></div>
         <label class="switch"><input type="checkbox" id="s-sound" aria-label="Message sound"><span></span></label>
@@ -56,7 +69,7 @@
     </section>
 
     <section class="card">
-      <h3>Account</h3>
+      <h3 id="account">Account</h3>
       <p class="muted small" id="acct-line"></p>
       <div class="alert" id="pw-error" hidden></div>
       <form id="pw-form" novalidate>
@@ -74,7 +87,7 @@
     </section>
 
     <section class="card danger-zone">
-      <h3>Delete account</h3>
+      <h3 id="delete">Delete account</h3>
       <p class="muted small">This permanently deletes your account, profile and settings. It cannot be undone.</p>
       <div class="alert" id="del-error" hidden></div>
       <form id="del-form" novalidate>
@@ -86,6 +99,18 @@
       </form>
     </section>
   </div>
+  </div>
+  <aside class="col-right hide-md sticky" aria-label="Summary">
+    <div class="card side-card">
+      <h2 class="side-title">Your privacy at a glance</h2>
+      <ul class="tip-list">
+        <li>Chats are anonymous unless you turn on profile sharing.</li>
+        <li>Posts on the feed are always public.</li>
+        <li>Turn off "Let people find me" to hide from username search.</li>
+      </ul>
+      <div class="side-links" style="margin-top:12px"><a href="/privacy">Privacy policy</a><a href="/profile">Edit profile</a></div>
+    </div>
+  </aside>
 </main>
 
 <div id="site-footer"></div>

@@ -14,25 +14,27 @@
 <body data-page="profile">
 <div id="site-header"></div>
 
-<main class="container page">
-  <h1 style="font-size:2rem">Your profile</h1>
-  <p class="muted">This is what people see if you turn on profile sharing.</p>
-
-  <div class="profile-grid">
-    <aside class="card">
-      <div style="text-align:center">
+<main class="container shell3">
+  <aside class="col-left sticky" aria-label="Preview">
+    <div class="card side-card">
+      <div class="mini-profile">
         <span id="pv-avatar"></span>
-        <div class="strong" style="font-size:1.2rem;margin-top:12px" id="pv-name"></div>
-        <div class="muted small" id="pv-bio" style="margin-top:4px"></div>
-        <div class="muted small" id="pv-since" style="margin-top:8px"></div>
+        <div class="strong" style="font-size:1.2rem" id="pv-name"></div>
+        <div class="muted small" id="pv-bio"></div>
+        <div class="muted small" id="pv-since"></div>
       </div>
-      <div class="stats">
+      <div class="stat-row">
         <div class="stat"><b id="pv-chats">0</b><span class="muted small">Chats</span></div>
         <div class="stat"><b id="pv-msgs">0</b><span class="muted small">Messages</span></div>
+        <div class="stat"><b id="pv-posts">-</b><span class="muted small">Posts</span></div>
       </div>
-    </aside>
+      <a class="btn btn-ghost btn-sm" id="pv-link" href="/feed" style="width:100%;margin-top:14px">View public profile</a>
+    </div>
+  </aside>
 
-    <section class="card">
+  <section class="col-mid">
+    <h1 class="col-title" style="font-size:1.6rem">Your profile</h1>
+    <div class="card">
       <div class="alert info" id="share-note"></div>
       <form id="profile-form" novalidate>
         <div class="field">
@@ -41,7 +43,12 @@
           <div class="hint"><span id="bio-count">0</span>/160</div>
         </div>
         <div class="field">
-          <span class="label">Avatar colour</span>
+          <span class="label">Profile picture</span>
+          <div class="icon-grid" id="icons" role="radiogroup" aria-label="Profile picture"></div>
+          <div class="hint">Pick a shape, or use the first letter of your name.</div>
+        </div>
+        <div class="field">
+          <span class="label">Colour</span>
           <div class="swatches" id="swatches" role="radiogroup" aria-label="Avatar colour"></div>
         </div>
         <div class="field">
@@ -51,8 +58,24 @@
         </div>
         <button class="btn btn-primary" type="submit" id="save">Save changes</button>
       </form>
-    </section>
-  </div>
+    </div>
+  </section>
+
+  <aside class="col-right hide-md sticky" aria-label="Shortcuts">
+    <div class="card side-card">
+      <h2 class="side-title">Your activity</h2>
+      <div class="side-nav">
+        <a href="/feed">Write a post</a>
+        <a href="/feed?tab=saved">Saved posts</a>
+        <a href="/friends">Friends</a>
+        <a href="/settings">Privacy settings</a>
+      </div>
+    </div>
+    <div class="card side-card">
+      <h2 class="side-title">Tip</h2>
+      <p class="muted small">Your picture and colour show on your posts, comments and in chat when profile sharing is on.</p>
+    </div>
+  </aside>
 </main>
 
 <div id="site-footer"></div>

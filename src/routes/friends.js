@@ -5,13 +5,17 @@ const User = require('../models/User');
 const Friendship = require('../models/Friendship');
 const Message = require('../models/Message');
 const Report = require('../models/Report');
-const { pairKey, wrap } = require('../util');
+const Post = require('../models/Post');
+const Follow = require('../models/Follow');
+const { notify } = require('../notify');
+const { pairKey, wrap, escapeRegex } = require('../util');
+const { requestFriend } = require('../friendService');
 
 router.use(requireAuth);
 
 const REASONS = ['harassment', 'sexual', 'minor', 'hate', 'spam', 'other'];
 const room = (id) => 'user:' + id;
-const card = (u) => ({ id: String(u._id), username: u.username, avatarColor: u.avatarColor, bio: u.bio || '' });
+const card = (u) => ({ id: String(u._id), username: u.username, avatarColor: u.avatarColor, avatarIcon: u.avatarIcon || '', bio: u.bio || '' });
 
 function isOnline(io, id) {
   const r = io.sockets.adapter.rooms.get(room(id));
@@ -52,7 +56,7 @@ router.get(
 
     const otherOf = (r) => (String(r.from) === String(me) ? r.to : r.from);
     const users = await User.find({ _id: { $in: rels.map(otherOf) }, banned: false })
-      .select('username avatarColor bio')
+      .select('username avatarColor avatarIcon bio')
       .lean();
     const byId = new Map(users.map((u) => [String(u._id), u]));
 
@@ -92,6 +96,7 @@ router.post(
     const io = req.app.get('io');
     io.to(room(fr.from)).to(room(fr.to)).emit('friends-changed');
     io.to(room(fr.from)).emit('friend-accepted', { user: card(req.user) });
+    notify(io, { user: fr.from, actor: req.user._id, type: 'friend_accepted' });
     res.json({ ok: true });
   })
 );
@@ -118,6 +123,112 @@ router.delete(
     if (!fr) return res.status(404).json({ error: 'Request not found.' });
     req.app.get('io').to(room(fr.from)).to(room(fr.to)).emit('friends-changed');
     res.json({ ok: true });
+  })
+);
+
+const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+const asUser = (u) => ({ id: String(u._id), username: u.username, color: u.avatarColor, icon: u.avatarIcon || '', bio: u.bio || '' });
+
+// How the logged-in user relates to another person
+function relationOf(meId, fr) {
+  if (!fr) return 'none';
+  if (fr.status === 'accepted') return 'friends';
+  if (fr.status === 'pending') return String(fr.to) === String(meId) ? 'incoming' : 'requested';
+  // declined or removed: the one who declined may ask again, the other sees "requested"
+  return String(fr.to) === String(meId) ? 'none' : 'requested';
+}
+
+// Badge numbers for the header
+router.get(
+  '/summary',
+  wrap(async (req, res) => {
+    const [requests, unread] = await Promise.all([
+      Friendship.countDocuments({ to: req.user._id, status: 'pending' }),
+      Message.countDocuments({ to: req.user._id, read: false }),
+    ]);
+    res.json({ requests, unread });
+  })
+);
+
+// Find people by the start of their username
+router.get(
+  '/search',
+  wrap(async (req, res) => {
+    const q = String(req.query.q || '').trim().toLowerCase().replace(/^@/, '').slice(0, 20);
+    if (q.length < 2 || !/^[a-z0-9_]+$/.test(q)) return res.json({ users: [] });
+
+    const users = await User.find({
+      username: new RegExp('^' + escapeRegex(q)),
+      banned: false,
+      _id: { $ne: req.user._id },
+      'settings.searchable': { $ne: false },
+    })
+      .sort({ username: 1 })
+      .limit(10)
+      .select('username avatarColor avatarIcon bio')
+      .lean();
+
+    const rows = await Friendship.find({ pair: { $in: users.map((u) => pairKey(req.user._id, u._id)) } }).lean();
+    const byPair = new Map(rows.map((r) => [r.pair, r]));
+    res.json({
+      users: users.map((u) => ({ ...card(u), relation: relationOf(req.user._id, byPair.get(pairKey(req.user._id, u._id))) })),
+    });
+  })
+);
+
+// Public profile of a member
+router.get(
+  '/profile/:username',
+  wrap(async (req, res) => {
+    const name = String(req.params.username || '').toLowerCase();
+    if (!USERNAME_RE.test(name)) return res.status(404).json({ error: 'User not found.' });
+    const u = await User.findOne({ username: name, banned: false })
+      .select('username avatarColor avatarIcon bio interests createdAt settings')
+      .lean();
+    if (!u) return res.status(404).json({ error: 'User not found.' });
+
+    let relation = 'self';
+    if (String(u._id) !== String(req.user._id)) {
+      const fr = await Friendship.findOne({ pair: pairKey(req.user._id, u._id) }).lean();
+      if (u.settings && u.settings.searchable === false && !fr) return res.status(404).json({ error: 'User not found.' });
+      relation = relationOf(req.user._id, fr);
+    }
+    const [followers, following, posts, isFollowing] = await Promise.all([
+      Follow.countDocuments({ following: u._id }),
+      Follow.countDocuments({ follower: u._id }),
+      Post.countDocuments({ author: u._id }),
+      relation === 'self' ? false : Follow.exists({ follower: req.user._id, following: u._id }).then(Boolean),
+    ]);
+    res.json({
+      user: { ...card(u), interests: u.interests || [], createdAt: u.createdAt },
+      relation,
+      counts: { followers, following, posts },
+      isFollowing,
+    });
+  })
+);
+
+// Send a friend request. The other person does not need to be online: it waits for them.
+router.post(
+  '/request',
+  wrap(async (req, res) => {
+    const id = String((req.body || {}).userId || '');
+    if (!mongoose.isValidObjectId(id)) return res.status(400).json({ error: 'Bad id.' });
+    if (id === String(req.user._id)) return res.status(400).json({ error: 'You cannot add yourself.' });
+
+    const target = await User.findOne({ _id: id, banned: false }).select('username avatarColor avatarIcon bio settings').lean();
+    if (!target) return res.status(404).json({ error: 'User not found.' });
+
+    const existing = await Friendship.findOne({ pair: pairKey(req.user._id, id) }).lean();
+    if (!existing) {
+      if (target.settings && target.settings.searchable === false) return res.status(404).json({ error: 'User not found.' });
+      const pending = await Friendship.countDocuments({ from: req.user._id, status: 'pending' });
+      if (pending >= 50) {
+        return res.status(429).json({ error: 'You have too many pending requests. Wait for replies or cancel some first.' });
+      }
+    }
+    const status = await requestFriend(req.app.get('io'), asUser(req.user), asUser(target));
+    res.json({ ok: true, status });
   })
 );
 

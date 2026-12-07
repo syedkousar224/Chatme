@@ -6,7 +6,7 @@ App.ready.then((user) => {
   $('acct-line').textContent = 'Signed in as ' + user.username + ' (' + user.email + ').';
 
   // switches
-  ['sound', 'showTyping', 'enterToSend', 'shareProfile'].forEach((key) => {
+  ['sound', 'showTyping', 'enterToSend', 'shareProfile', 'searchable'].forEach((key) => {
     const box = $('s-' + key);
     box.checked = !!user.settings[key];
     box.addEventListener('change', async () => {

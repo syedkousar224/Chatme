@@ -16,6 +16,7 @@ const userSchema = new mongoose.Schema({
   passwordHash: { type: String, required: true },
   bio: { type: String, default: '', maxlength: 160 },
   avatarColor: { type: String, default: COLORS[0] },
+  avatarIcon: { type: String, default: '' },
   interests: { type: [String], default: [] },
   settings: {
     theme: { type: String, enum: ['system', 'light', 'dark'], default: 'system' },
@@ -23,6 +24,7 @@ const userSchema = new mongoose.Schema({
     showTyping: { type: Boolean, default: true },
     enterToSend: { type: Boolean, default: true },
     shareProfile: { type: Boolean, default: false },
+    searchable: { type: Boolean, default: true },
   },
   stats: {
     chats: { type: Number, default: 0 },

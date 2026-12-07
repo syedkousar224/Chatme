@@ -68,13 +68,33 @@ const contactLimiter = rateLimit({
 
 app.use('/api/auth', authLimiter, require('./src/routes/auth'));
 app.use('/api/me', require('./src/routes/me'));
+const friendSearchLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many searches. Please wait a minute.' },
+});
+const friendRequestLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many friend requests. Please try again later.' },
+});
+app.use('/api/friends/search', friendSearchLimiter);
+app.use('/api/friends/request', friendRequestLimiter);
 app.use('/api/friends', require('./src/routes/friends'));
+app.use('/api/feed', require('./src/routes/feed'));
+app.use('/api/notifications', require('./src/routes/notifications'));
 app.use('/api/admin', require('./src/routes/admin'));
 app.use('/api/contact', contactLimiter, require('./src/routes/contact'));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 
 // ---- Pages ----
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
+app.get('/u/:username', (req, res) => res.sendFile(path.join(__dirname, 'public', 'user.html')));
+app.get('/post/:id', (req, res) => res.sendFile(path.join(__dirname, 'public', 'post.html')));
 app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
 
 app.use((err, req, res, next) => {

@@ -3,6 +3,11 @@ const jwt = require('jsonwebtoken');
 
 const COLORS = ['#0d9488', '#2563eb', '#d97706', '#dc2626', '#7c3aed', '#db2777', '#4b5563', '#16a34a'];
 
+// Profile pictures a member can choose instead of the first letter. Keep in sync with public/js/common.js.
+const ICON_KEYS = ['circle', 'square', 'triangle', 'diamond', 'star', 'heart', 'hexagon', 'pentagon', 'plus', 'moon',
+  'sun', 'bolt', 'cloud', 'leaf', 'drop', 'flame', 'note', 'smile', 'target', 'chat',
+  'crown', 'shield', 'bookmark', 'gem', 'cat', 'mountain', 'flower', 'cursor', 'waves', 'ghost'];
+
 function hashIp(ip) {
   return crypto
     .createHash('sha256')
@@ -36,6 +41,7 @@ function publicUser(u) {
     email: u.email,
     bio: u.bio,
     avatarColor: u.avatarColor,
+    avatarIcon: u.avatarIcon || '',
     interests: u.interests || [],
     role: u.role,
     createdAt: u.createdAt,
@@ -45,6 +51,7 @@ function publicUser(u) {
       showTyping: s.showTyping !== false,
       enterToSend: s.enterToSend !== false,
       shareProfile: !!s.shareProfile,
+      searchable: s.searchable !== false,
     },
     stats: { chats: st.chats || 0, messages: st.messages || 0 },
   };
@@ -62,4 +69,4 @@ const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Same key for both users of a pair, whichever order the ids come in.
 const pairKey = (a, b) => [String(a), String(b)].sort().join('_');
 
-module.exports = { COLORS, hashIp, ipFromSocket, setAuthCookie, publicUser, wrap, escapeRegex, pairKey };
+module.exports = { COLORS, ICON_KEYS, hashIp, ipFromSocket, setAuthCookie, publicUser, wrap, escapeRegex, pairKey };

@@ -69,6 +69,31 @@
       <button class="btn btn-primary" id="send" type="button" disabled>Send</button>
     </div>
   </section>
+
+  <aside class="chat-right hide-md" aria-label="Tips">
+    <div class="card side-card">
+      <h2 class="side-title">Break the ice</h2>
+      <div class="ice-list" id="ice-list"></div>
+      <p class="hint">Tap an idea to put it in the message box.</p>
+    </div>
+    <div class="card side-card">
+      <h2 class="side-title">Stay safe</h2>
+      <ul class="tip-list">
+        <li>Never share your real name, address, school or phone number.</li>
+        <li>Do not click links from strangers.</li>
+        <li>Use Report if someone makes you uncomfortable. The chat ends at once.</li>
+        <li>Chatme is for adults only (18+).</li>
+      </ul>
+    </div>
+    <div class="card side-card">
+      <h2 class="side-title">More on Chatme</h2>
+      <div class="side-nav">
+        <a href="/feed">Browse the feed</a>
+        <a href="/friends">Your friends</a>
+        <a href="/profile">Edit your profile</a>
+      </div>
+    </div>
+  </aside>
 </main>
 
 <dialog id="age-dialog">
@@ -111,5 +136,6 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/chat.js"></script>
+<script src="/js/chat-ice.js"></script>
 </body>
 </html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feed · Chatme</title>
+<meta name="description" content="Short public posts from the Chatme community. Like, comment, follow and save.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="feed">
+<div id="site-header"></div>
+
+<main class="container shell3">
+  <aside class="col-left hide-sm sticky" id="left-col" aria-label="Your profile"></aside>
+
+  <section class="col-mid" aria-label="Feed">
+    <div id="composer-slot"></div>
+    <div class="tabs" role="tablist" id="feed-tabs">
+      <button type="button" role="tab" data-tab="all">For everyone</button>
+      <button type="button" role="tab" data-tab="following">Following</button>
+      <button type="button" role="tab" data-tab="saved">Saved</button>
+    </div>
+    <div class="card timeline" id="timeline" aria-live="polite"></div>
+    <div class="load-more"><button class="btn btn-ghost" id="more" type="button" hidden>Load more</button></div>
+  </section>
+
+  <aside class="col-right hide-md sticky" id="right-col" aria-label="Suggestions"></aside>
+</main>
+
+<div id="site-footer"></div>
+<script src="/js/common.js"></script>
+<script src="/js/postcard.js"></script>
+<script src="/js/feedside.js"></script>
+<script src="/js/feed.js"></script>
+</body>
+</html>

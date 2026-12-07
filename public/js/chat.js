@@ -45,7 +45,7 @@
 
     function renderPartner() {
       if (state === 'chatting' && partner) {
-        el.pAvatar.replaceChildren(avatar(partner.name, partner.color));
+        el.pAvatar.replaceChildren(avatar(partner.name, partner.color, null, partner.icon));
         el.pName.textContent = partner.name;
         el.pStatus.textContent = partner.bio || (partner.member ? 'Member' : 'Anonymous');
       } else {
@@ -164,7 +164,7 @@
 
       socket.on('hello', (d) => {
         me = d.identity;
-        $('me-avatar').replaceChildren(avatar(me.name, me.color));
+        $('me-avatar').replaceChildren(avatar(me.name, me.color, null, me.icon));
         $('me-name').textContent = me.name;
         $('me-mode').textContent = d.sharing
           ? 'Your profile is visible to people you chat with.'
@@ -172,6 +172,7 @@
         setState('idle');
       });
       socket.on('online', (n) => { $('online-count').textContent = n; });
+      socket.on('notification', () => window.dispatchEvent(new Event('chatme:notify')));
       socket.on('waiting', () => setState('waiting'));
       socket.on('matched', (p) => {
         partner = p;

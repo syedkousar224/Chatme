@@ -16,13 +16,21 @@
 
 <main class="container friends-shell" id="shell">
   <aside class="card friends-list" aria-label="Friends">
+    <form id="search-form" class="f-search" role="search">
+      <label class="label" for="search-input">Find people</label>
+      <div class="row" style="flex-wrap:nowrap">
+        <input type="text" id="search-input" placeholder="Search by username" maxlength="21" autocomplete="off">
+        <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+      </div>
+    </form>
+    <div id="search-results" class="f-section"></div>
     <div id="requests"></div>
     <div class="f-section">
       <h2 class="f-title">Friends</h2>
       <div id="friend-list"></div>
     </div>
     <div id="outgoing"></div>
-    <p class="hint">To add someone, press <strong>Add friend</strong> while you are chatting with them. They need an account too.</p>
+    <p class="hint">Search for a username above to view a profile and send a request, even if they are offline. You can also press <strong>Add friend</strong> while chatting with someone.</p>
   </aside>
 
   <section class="chat-main convo" aria-label="Conversation">
@@ -56,6 +64,15 @@
       <button class="btn btn-primary" id="send" type="button" disabled>Send</button>
     </div>
   </section>
+
+  <aside class="friends-right hide-md" aria-label="Details">
+    <div class="card side-card" id="f-details"><h2 class="side-title">Details</h2><p class="muted small">Select a friend to see their profile here.</p></div>
+    <div class="card side-card">
+      <h2 class="side-title">Make more friends</h2>
+      <p class="muted small">Meet someone new in random chat, then press Add friend. Or find people by username on the left.</p>
+      <div class="row"><a class="btn btn-primary btn-sm" href="/chat">Random chat</a><a class="btn btn-ghost btn-sm" href="/feed">Feed</a></div>
+    </div>
+  </aside>
 </main>
 
 <dialog id="report-dialog">
