@@ -473,3 +473,9 @@ h3[id] { scroll-margin-top: 80px; }
 .home-side { display: grid; gap: 14px; position: sticky; top: 80px; }
 @media (max-width: 900px) { .quick-grid { grid-template-columns: 1fr; gap: 10px; } .home-split { grid-template-columns: 1fr; } .home-side { position: static; } }
 .section-head.row-head { max-width: none; margin-bottom: 18px; }
+
+/* no blue flash on tap; keep a quiet focus ring for keyboard users only */
+* { -webkit-tap-highlight-color: transparent; }
+button, .btn, .icon-btn, .act, .tabs button, .icon-opt, .swatch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
+::selection { background: var(--accent-soft); color: var(--text); }
