@@ -30,6 +30,12 @@ const userSchema = new mongoose.Schema({
     chats: { type: Number, default: 0 },
     messages: { type: Number, default: 0 },
   },
+  official: { type: Boolean, default: false },
+  streak: {
+    count: { type: Number, default: 0 },
+    longest: { type: Number, default: 0 },
+    last: { type: String, default: '' },
+  },
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
   banned: { type: Boolean, default: false },
   banReason: { type: String, default: '' },

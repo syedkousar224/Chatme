@@ -22,6 +22,9 @@ router.post(
     if (password.length < 8 || password.length > 72)
       return res.status(400).json({ error: 'Password must be 8 to 72 characters.' });
 
+    if (['chatme', 'chatme_official', 'admin', 'administrator', 'support', 'moderator', 'staff', 'official'].includes(username))
+      return res.status(400).json({ error: 'That username is reserved. Please choose another.' });
+
     if (await Ban.exists({ ipHash: hashIp(req.ip) }))
       return res.status(403).json({ error: 'Sign-ups from this connection are temporarily blocked.' });
 

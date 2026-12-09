@@ -16,7 +16,7 @@ const { deletePostData } = require('../cleanup');
 const PAGE = 20;
 const COMMENT_PAGE = 30;
 const REASONS = ['harassment', 'sexual', 'minor', 'hate', 'spam', 'other'];
-const SELECT = 'username avatarColor avatarIcon bio';
+const SELECT = 'username avatarColor avatarIcon bio official';
 
 const limiter = (windowMs, limit, error) =>
   rateLimit({ windowMs, limit, standardHeaders: true, legacyHeaders: false, message: { error } });
@@ -31,6 +31,7 @@ const card = (u) => ({
   avatarColor: u.avatarColor,
   avatarIcon: u.avatarIcon || '',
   bio: u.bio || '',
+  official: !!u.official,
 });
 const validId = (id) => mongoose.isValidObjectId(id);
 const isAdmin = (req) => !!(req.user && req.user.role === 'admin');
@@ -98,6 +99,17 @@ router.get(
     const page = rows.slice(0, PAGE);
     const posts = await present(req, page);
     res.json({ posts, next: more ? page[page.length - 1].createdAt.toISOString() : null });
+  })
+);
+
+// Today's Question of the day (a post from the official account)
+router.get(
+  '/prompt',
+  wrap(async (req, res) => {
+    const p = await Post.findOne({ kind: 'prompt' }).sort({ createdAt: -1 }).lean();
+    if (!p) return res.json({ post: null });
+    const [post] = await present(req, [p]);
+    res.json({ post: post || null });
   })
 );
 

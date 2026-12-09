@@ -35,3 +35,10 @@ Set these in Render (Environment tab). Do not put real values in GitHub.
 2. Copy `.env.example` to `.env` and fill it in.
 3. `npm install`
 4. `npm start`, then open http://localhost:3000
+
+## Keeping the site lively
+
+- **Topic rooms** on `/chat`: people are matched only inside the same room (Anyone, Music, Movies, Study, Cricket, Gaming, Tech, Books, Anime, Food). The room list lives in `src/sockets.js` (`ROOMS`) and `public/js/chat.js`; keep both in sync.
+- **Chatme Bot** (`src/bot.js`): after 10 seconds of searching, the user is offered a chat with a clearly labelled automated bot. It is never shown as a real person and has no Add friend or Report buttons. Edit its replies in `src/bot.js`.
+- **Official account and Question of the day** (`src/official.js`): the first start creates a locked `chatme` account (nobody can log in to it) and posts one question a day (Indian time). Edit the `PROMPTS` list to change the questions.
+- **Streaks and badges** (`src/streak.js`): a visit streak counted in Indian time, plus badges shown on profiles.

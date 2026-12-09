@@ -32,6 +32,8 @@ App.ready.then((user) => {
         h('a', { class: 'btn btn-ghost btn-sm', href: '/login' }, 'Log in')));
   }
 
+  FeedSide.prompt(document.getElementById('home-prompt'));
+
   // latest posts
   const box = document.getElementById('home-posts');
   api('/feed?tab=all').then((d) => {

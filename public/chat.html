@@ -26,7 +26,11 @@
         </div>
       </div>
 
-      <label class="label" for="tag-input">Interests <span class="muted">(up to 5)</span></label>
+      <label class="label" for="room">Topic room</label>
+      <select id="room" aria-describedby="room-hint"></select>
+      <p class="hint" id="room-hint">You are matched only with people in the same room. "Anyone" is the busiest.</p>
+
+      <label class="label" for="tag-input" style="margin-top:14px">Interests <span class="muted">(up to 5)</span></label>
       <div class="tags-input" id="tags"><input type="text" id="tag-input" maxlength="24" autocomplete="off"></div>
       <p class="hint">We try to pair you with someone who shares an interest when one is waiting. These apply from your next chat.</p>
 
@@ -59,6 +63,10 @@
           <div class="spinner" id="empty-spinner"></div>
           <h3 id="empty-title">Connecting...</h3>
           <p id="empty-text" style="margin:0"></p>
+          <div id="bot-offer" hidden style="margin-top:16px">
+            <p class="muted small" style="margin:0 0 10px">Nobody is available yet. You can chat with <strong>Chatme Bot</strong>, an automated program (not a real person), while you wait.</p>
+            <button class="btn btn-ghost btn-sm" id="bot-btn" type="button">Chat with Chatme Bot</button>
+          </div>
         </div>
       </div>
     </div>

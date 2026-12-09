@@ -71,7 +71,7 @@ App.ready.then(async (me) => {
   left.replaceChildren(h('div', { class: 'card side-card' },
     h('div', { class: 'mini-profile' },
       avatar(u.username, u.avatarColor, 'xl', u.avatarIcon),
-      h('h1', { class: 'name', style: 'font-size:1.4rem;margin:6px 0 0' }, '@' + u.username),
+      h('h1', { class: 'name', style: 'font-size:1.4rem;margin:6px 0 0' }, '@' + u.username, u.official ? h('span', { class: 'official-chip', style: 'margin-left:8px' }, 'Official') : null),
       h('div', { class: 'muted small' }, u.bio || 'No bio yet.'),
       u.interests && u.interests.length
         ? h('div', { class: 'row', style: 'justify-content:center' }, u.interests.map((t) => h('span', { class: 'tag', style: 'padding-right:9px' }, t)))
@@ -81,6 +81,8 @@ App.ready.then(async (me) => {
       stat('Posts', h('b', null, String((data.counts||{}).posts || 0))),
       stat('Followers', followers),
       stat('Following', h('b', null, String((data.counts||{}).following || 0)))),
+    data.streak && data.streak.count >= 1 ? h('div', { class: 'streak' }, data.streak.count + '-day streak') : null,
+    data.badges && data.badges.length ? h('div', { class: 'badges' }, data.badges.map((b) => h('span', { class: 'badge-chip', title: b.desc }, b.label))) : null,
     actions));
 
   // posts by this person

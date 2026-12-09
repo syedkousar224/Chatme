@@ -24,6 +24,7 @@
         h('a', { href: '/u/' + me.username, class: 'name' }, '@' + me.username),
         h('div', { class: 'muted small' }, me.bio || 'Add a bio in your profile')),
       h('div', { class: 'stat-row' }, stat('Posts', posts), stat('Followers', followers), stat('Following', following)),
+      me.streak && me.streak.count >= 1 ? h('div', { class: 'streak', title: 'Days in a row you have visited Chatme' }, me.streak.count + '-day streak') : null,
       h('nav', { class: 'side-nav', 'aria-label': 'Feed navigation' },
         link('/feed', 'Feed'),
         link('/feed?tab=following', 'Following'),
@@ -67,5 +68,21 @@
     }).catch(() => list.replaceChildren(h('p', { class: 'muted small' }, 'Could not load suggestions.')));
   }
 
-  window.FeedSide = { left, right };
+  // The official "Question of the day" card (feed and home page).
+  function prompt(el) {
+    api('/feed/prompt').then((d) => {
+      if (!d.post) { el.hidden = true; return; }
+      const p = d.post;
+      const n = p.commentCount || 0;
+      el.replaceChildren(h('div', { class: 'card prompt-card' },
+        h('div', { class: 'prompt-label' }, 'Question of the day'),
+        h('p', { class: 'prompt-q' }, p.text.replace(/^Question of the day:\s*/, '')),
+        h('div', { class: 'row' },
+          h('a', { class: 'btn btn-primary btn-sm', href: '/post/' + p.id }, n ? 'Join ' + n + (n === 1 ? ' answer' : ' answers') : 'Be the first to answer'),
+          h('span', { class: 'muted small' }, 'from @' + p.author.username))));
+      el.hidden = false;
+    }).catch(() => { el.hidden = true; });
+  }
+
+  window.FeedSide = { left, right, prompt };
 })();

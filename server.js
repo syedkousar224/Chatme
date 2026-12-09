@@ -11,6 +11,8 @@ const { Server } = require('socket.io');
 const { attachUser } = require('./src/middleware');
 const { publicUser } = require('./src/util');
 const setupSockets = require('./src/sockets');
+const { touchStreak } = require('./src/streak');
+const { startDailyPrompt } = require('./src/official');
 
 for (const key of ['MONGODB_URI', 'JWT_SECRET']) {
   if (!process.env[key]) {
@@ -48,7 +50,10 @@ app.use(cookieParser());
 
 // ---- API ----
 app.use('/api', attachUser);
-app.get('/api/session', (req, res) => res.json({ user: req.user ? publicUser(req.user) : null }));
+app.get('/api/session', async (req, res) => {
+  if (req.user) await touchStreak(req.user).catch(() => {});
+  res.json({ user: req.user ? publicUser(req.user) : null });
+});
 app.get('/api/online', (req, res) => res.json({ online: io.engine.clientsCount }));
 
 const authLimiter = rateLimit({
@@ -107,6 +112,7 @@ mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => {
     app.set('sockets', setupSockets(io));
+    startDailyPrompt();
     const PORT = process.env.PORT || 3000;
     server.listen(PORT, () => console.log(`Chatme running on port ${PORT}`));
   })

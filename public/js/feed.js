@@ -6,6 +6,7 @@ App.ready.then((me) => {
 
   FeedSide.left($('left-col'), me);
   FeedSide.right($('right-col'), me);
+  FeedSide.prompt($('prompt-slot'));
 
   let tab = new URLSearchParams(location.search).get('tab');
   if (!['all', 'following', 'saved'].includes(tab)) tab = 'all';

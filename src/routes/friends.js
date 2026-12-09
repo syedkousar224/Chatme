@@ -8,7 +8,8 @@ const Report = require('../models/Report');
 const Post = require('../models/Post');
 const Follow = require('../models/Follow');
 const { notify } = require('../notify');
-const { pairKey, wrap, escapeRegex } = require('../util');
+const { pairKey, wrap, escapeRegex, currentStreak } = require('../util');
+const { badgesFor } = require('../streak');
 const { requestFriend } = require('../friendService');
 
 router.use(requireAuth);
@@ -183,7 +184,7 @@ router.get(
     const name = String(req.params.username || '').toLowerCase();
     if (!USERNAME_RE.test(name)) return res.status(404).json({ error: 'User not found.' });
     const u = await User.findOne({ username: name, banned: false })
-      .select('username avatarColor avatarIcon bio interests createdAt settings')
+      .select('username avatarColor avatarIcon bio interests createdAt settings official stats streak')
       .lean();
     if (!u) return res.status(404).json({ error: 'User not found.' });
 
@@ -200,7 +201,9 @@ router.get(
       relation === 'self' ? false : Follow.exists({ follower: req.user._id, following: u._id }).then(Boolean),
     ]);
     res.json({
-      user: { ...card(u), interests: u.interests || [], createdAt: u.createdAt },
+      user: { ...card(u), official: !!u.official, interests: u.interests || [], createdAt: u.createdAt },
+      badges: await badgesFor(u),
+      streak: currentStreak(u),
       relation,
       counts: { followers, following, posts },
       isFollowing,

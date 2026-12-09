@@ -32,6 +32,18 @@ function setAuthCookie(res, user) {
   });
 }
 
+// Today's date in Indian Standard Time, as YYYY-MM-DD.
+function dayKey(date) {
+  return new Date((date || new Date()).getTime() + 5.5 * 3600e3).toISOString().slice(0, 10);
+}
+
+// Current streak: only counts if the last visit was today or yesterday.
+function currentStreak(u) {
+  const s = u.streak || {};
+  const ok = s.last === dayKey() || s.last === dayKey(new Date(Date.now() - 864e5));
+  return { count: ok ? s.count || 0 : 0, longest: s.longest || 0 };
+}
+
 function publicUser(u) {
   const s = u.settings || {};
   const st = u.stats || {};
@@ -54,6 +66,7 @@ function publicUser(u) {
       searchable: s.searchable !== false,
     },
     stats: { chats: st.chats || 0, messages: st.messages || 0 },
+    streak: currentStreak(u),
   };
 }
 
@@ -69,4 +82,4 @@ const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Same key for both users of a pair, whichever order the ids come in.
 const pairKey = (a, b) => [String(a), String(b)].sort().join('_');
 
-module.exports = { COLORS, ICON_KEYS, hashIp, ipFromSocket, setAuthCookie, publicUser, wrap, escapeRegex, pairKey };
+module.exports = { dayKey, currentStreak, COLORS, ICON_KEYS, hashIp, ipFromSocket, setAuthCookie, publicUser, wrap, escapeRegex, pairKey };

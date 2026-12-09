@@ -119,6 +119,7 @@
     // header
     const head = h('div', { class: 'post-head' },
       h('a', { href: '/u/' + post.author.username, class: 'post-name' }, '@' + post.author.username),
+      post.author.official ? h('span', { class: 'official-chip', title: 'Official Chatme account' }, 'Official') : null,
       h('a', { href: '/post/' + post.id, class: 'post-time', title: new Date(post.createdAt).toLocaleString() }, timeAgo(post.createdAt)));
     if (me && !post.mine) head.appendChild(followButton(post.author, post.following, me));
 

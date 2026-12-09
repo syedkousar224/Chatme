@@ -479,3 +479,14 @@ h3[id] { scroll-margin-top: 80px; }
 button, .btn, .icon-btn, .act, .tabs button, .icon-opt, .swatch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
 ::selection { background: var(--accent-soft); color: var(--text); }
+
+/* official account, question of the day, streaks and badges */
+.official-chip { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+.prompt-card { margin-bottom: 14px; padding: 18px 20px; border-left: 4px solid var(--accent); }
+.prompt-label { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.prompt-q { font-size: 1.15rem; font-weight: 700; line-height: 1.35; margin: 0 0 12px; }
+#home-prompt .prompt-card { margin-bottom: 0; }
+.streak { margin: 12px auto 0; width: fit-content; padding: 5px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.85rem; font-weight: 700; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
+.badge-chip { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-size: 0.78rem; font-weight: 600; color: var(--text); cursor: default; }
+#bot-offer { max-width: 360px; margin-left: auto; margin-right: auto; }

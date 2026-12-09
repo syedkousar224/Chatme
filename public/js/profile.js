@@ -19,6 +19,13 @@ App.ready.then((user) => {
   $('pv-msgs').textContent = user.stats.messages;
   $('pv-link').href = '/u/' + user.username;
   $('bio').value = user.bio || '';
+  if (user.streak && user.streak.count >= 1) {
+    $('pv-streak').textContent = user.streak.count + '-day streak';
+    $('pv-streak').hidden = false;
+  }
+  api('/friends/profile/' + encodeURIComponent(user.username)).then((d) => {
+    $('pv-badges').replaceChildren(...(d.badges || []).map((b) => h('span', { class: 'badge-chip', title: b.desc }, b.label)));
+  }).catch(() => {});
   api('/feed/stats/me').then((d) => { $('pv-posts').textContent = d.posts; }).catch(() => {});
 
   $('share-note').textContent = user.settings.shareProfile

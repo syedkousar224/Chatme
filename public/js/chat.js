@@ -26,8 +26,35 @@
       $('side-account').href = '/signup?next=/chat';
     }
 
+    // ---- topic rooms ----
+    const ROOMS = [
+      ['any', 'Anyone'], ['music', 'Music'], ['movies', 'Movies and series'], ['study', 'Study and college'],
+      ['cricket', 'Cricket and sports'], ['gaming', 'Gaming'], ['tech', 'Tech'], ['books', 'Books and poetry'],
+      ['anime', 'Anime'], ['food', 'Food'],
+    ];
+    const roomSel = $('room');
+    let roomCounts = {};
+    function drawRooms() {
+      const cur = roomSel.value || 'any';
+      roomSel.replaceChildren(...ROOMS.map(([k, label]) => {
+        const n = roomCounts[k] || 0;
+        return h('option', { value: k }, label + (n ? ' (' + n + ' here)' : ''));
+      }));
+      roomSel.value = cur;
+    }
+    let savedRoom = 'any';
+    try { savedRoom = localStorage.getItem('chatRoom') || 'any'; } catch (e) { /* ignore */ }
+    if (!ROOMS.some(([k]) => k === savedRoom)) savedRoom = 'any';
+    drawRooms();
+    roomSel.value = savedRoom;
+    roomSel.addEventListener('change', () => {
+      try { localStorage.setItem('chatRoom', roomSel.value); } catch (e) { /* ignore */ }
+      if (state === 'waiting') { socket.emit('leave'); setState('idle'); toast('Room changed. Press Start chat to search in it.'); }
+    });
+
     // ---- state ----
     let socket = null;
+    let botTimer = null;
     let state = 'connecting'; // connecting | idle | waiting | chatting | ended
     let partner = null;
     let me = null;
@@ -47,7 +74,7 @@
       if (state === 'chatting' && partner) {
         el.pAvatar.replaceChildren(avatar(partner.name, partner.color, null, partner.icon));
         el.pName.textContent = partner.name;
-        el.pStatus.textContent = partner.bio || (partner.member ? 'Member' : 'Anonymous');
+        el.pStatus.textContent = partner.bot ? 'Automated bot, not a real person' : partner.bio || (partner.member ? 'Member' : 'Anonymous');
       } else {
         el.pAvatar.replaceChildren(avatar('?', '#9ca3af'));
         el.pName.textContent = partner && state === 'ended' ? partner.name : 'No one yet';
@@ -59,8 +86,12 @@
       state = next;
       const chatting = next === 'chatting';
       el.msg.disabled = el.send.disabled = !chatting;
-      el.report.hidden = !chatting;
-      el.friend.hidden = !chatting;
+      const withBot = !!(partner && partner.bot);
+      el.report.hidden = !chatting || withBot;
+      el.friend.hidden = !chatting || withBot;
+      clearTimeout(botTimer);
+      $('bot-offer').hidden = true;
+      if (next === 'waiting') botTimer = setTimeout(() => { if (state === 'waiting') $('bot-offer').hidden = false; }, 10000);
       el.primary.disabled = next === 'connecting';
       el.primary.textContent = { connecting: 'Start chat', idle: 'Start chat', waiting: 'Cancel', chatting: 'Next', ended: 'New chat' }[next];
 
@@ -69,7 +100,7 @@
       el.spinner.hidden = !(next === 'connecting' || next === 'waiting');
       if (next === 'connecting') { el.emptyTitle.textContent = 'Connecting...'; el.emptyText.textContent = ''; }
       if (next === 'idle') { el.emptyTitle.textContent = 'Ready when you are'; el.emptyText.textContent = 'Press Start chat to be paired with someone.'; }
-      if (next === 'waiting') { el.emptyTitle.textContent = 'Looking for someone...'; el.emptyText.textContent = 'This can take a moment if nobody else is online.'; }
+      if (next === 'waiting') { el.emptyTitle.textContent = 'Looking for someone...'; el.emptyText.textContent = 'Searching in the "' + (ROOMS.find(([k]) => k === roomSel.value) || ROOMS[0])[1] + '" room. This can take a moment if nobody else is online.'; }
       renderPartner();
       if (chatting) el.msg.focus();
     }
@@ -110,7 +141,7 @@
       el.messages.replaceChildren();
       el.typing.textContent = '';
       partner = null;
-      socket.emit('find', { interests: tags.get() });
+      socket.emit('find', { interests: tags.get(), room: roomSel.value });
       setState('waiting');
     }
 
@@ -172,6 +203,10 @@
         setState('idle');
       });
       socket.on('online', (n) => { $('online-count').textContent = n; });
+      socket.on('rooms', (c) => { roomCounts = c || {}; drawRooms(); });
+      socket.on('people-waiting', () => {
+        if (state === 'chatting' && partner && partner.bot) sys('A real person just started looking for a chat. Press Next to meet them.');
+      });
       socket.on('notification', () => window.dispatchEvent(new Event('chatme:notify')));
       socket.on('waiting', () => setState('waiting'));
       socket.on('matched', (p) => {
@@ -180,7 +215,7 @@
         el.friend.disabled = false;
         el.messages.replaceChildren();
         setState('chatting');
-        sys('You are connected to ' + p.name + '. Say hi.');
+        sys(p.bot ? 'You are chatting with Chatme Bot, an automated program. It is not a real person.' : 'You are connected to ' + p.name + '. Say hi.');
       });
       socket.on('message', (d) => {
         bubble(d.text, 'them');
@@ -249,6 +284,8 @@
       clearTimeout(typingTimer);
       typingTimer = setTimeout(stopTyping, 1500);
     });
+
+    $('bot-btn').addEventListener('click', () => { if (state === 'waiting') socket.emit('bot-start'); });
 
     // add friend
     el.friend.addEventListener('click', () => {
