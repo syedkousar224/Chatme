@@ -89,6 +89,8 @@
       const withBot = !!(partner && partner.bot);
       el.report.hidden = !chatting || withBot;
       el.friend.hidden = !chatting || withBot;
+      $('game-btn').hidden = !chatting || withBot;
+      $('game-menu').hidden = true;
       clearTimeout(botTimer);
       $('bot-offer').hidden = true;
       if (next === 'waiting') botTimer = setTimeout(() => { if (state === 'waiting') $('bot-offer').hidden = false; }, 10000);
@@ -204,6 +206,14 @@
       });
       socket.on('online', (n) => { $('online-count').textContent = n; });
       socket.on('rooms', (c) => { roomCounts = c || {}; drawRooms(); });
+      socket.on('game', (g) => {
+        el.messages.appendChild(h('div', { class: 'game-card' },
+          h('div', { class: 'game-title' }, g.title),
+          h('div', { class: 'game-text' }, g.text),
+          h('div', { class: 'muted small' }, g.mine ? 'You started this one.' : 'Your partner started this one.')));
+        scrollDown();
+        if (!g.mine) notify();
+      });
       socket.on('people-waiting', () => {
         if (state === 'chatting' && partner && partner.bot) sys('A real person just started looking for a chat. Press Next to meet them.');
       });
@@ -283,6 +293,23 @@
       if (!myTyping) { myTyping = true; socket.emit('typing', true); }
       clearTimeout(typingTimer);
       typingTimer = setTimeout(stopTyping, 1500);
+    });
+
+    // games
+    $('game-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const m = $('game-menu');
+      m.hidden = !m.hidden;
+      $('game-btn').setAttribute('aria-expanded', m.hidden ? 'false' : 'true');
+    });
+    document.addEventListener('click', () => { $('game-menu').hidden = true; });
+    $('game-menu').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-game]');
+      if (!b || state !== 'chatting') return;
+      $('game-menu').hidden = true;
+      socket.emit('game', b.dataset.game, (ack) => {
+        if (ack && !ack.ok) toast(ack.reason === 'rate' ? 'Give it a few seconds before the next game.' : 'Could not start the game.', 'error');
+      });
     });
 
     $('bot-btn').addEventListener('click', () => { if (state === 'waiting') socket.emit('bot-start'); });

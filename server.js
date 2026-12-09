@@ -97,7 +97,45 @@ app.use('/api/contact', contactLimiter, require('./src/routes/contact'));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 
 // ---- Pages ----
-app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
+// ---- Pages: fill in the site address for link previews, plus sitemap and robots ----
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const pageCache = new Map();
+function originOf(req) {
+  if (process.env.SITE_URL) return String(process.env.SITE_URL).trim().replace(/\/+$/, '');
+  const proto = String(req.headers['x-forwarded-proto'] || req.protocol).split(',')[0].trim() === 'http' ? 'http' : 'https';
+  const host = String(req.headers.host || '').replace(/[^a-z0-9.:-]/gi, '');
+  return proto + '://' + host;
+}
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(
+    'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /settings\nDisallow: /profile\nDisallow: /friends\n\nSitemap: ' + originOf(req) + '/sitemap.xml\n'
+  );
+});
+app.get('/sitemap.xml', (req, res) => {
+  const o = originOf(req);
+  const pages = ['/', '/chat', '/feed', '/about', '/rules', '/privacy', '/terms', '/contact', '/signup', '/login'];
+  res.type('application/xml').send(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      pages.map((p) => '  <url><loc>' + o + p + '</loc></url>').join('\n') + '\n</urlset>\n'
+  );
+});
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  let p;
+  try { p = decodeURIComponent(req.path); } catch (e) { return next(); }
+  if (p === '/') p = '/index';
+  p = p.replace(/\.html$/, '');
+  if (!/^\/[a-z0-9_-]+$/i.test(p)) return next();
+  const file = path.join(PUBLIC_DIR, p + '.html');
+  let html = pageCache.get(file);
+  if (html === undefined) {
+    try { html = require('fs').readFileSync(file, 'utf8'); } catch (e) { html = null; }
+    pageCache.set(file, html);
+  }
+  if (html === null) return next();
+  res.type('html').send(html.split('{{ORIGIN}}').join(originOf(req)));
+});
+app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));
 app.get('/u/:username', (req, res) => res.sendFile(path.join(__dirname, 'public', 'user.html')));
 app.get('/post/:id', (req, res) => res.sendFile(path.join(__dirname, 'public', 'post.html')));
 app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));

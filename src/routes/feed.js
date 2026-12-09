@@ -12,6 +12,7 @@ const Report = require('../models/Report');
 const { wrap } = require('../util');
 const { notify } = require('../notify');
 const { deletePostData } = require('../cleanup');
+const { mask } = require('../wordfilter');
 
 const PAGE = 20;
 const COMMENT_PAGE = 30;
@@ -162,7 +163,7 @@ router.post(
   postLimiter,
   wrap(async (req, res) => {
     const raw = String((req.body || {}).text || '').replace(/\r\n/g, '\n').trim();
-    const text = raw.replace(/\n{3,}/g, '\n\n');
+    const text = mask(raw.replace(/\n{3,}/g, '\n\n'));
     if (!text) return res.status(400).json({ error: 'Write something first.' });
     if (text.length > 300) return res.status(400).json({ error: 'Posts can be up to 300 characters.' });
 
@@ -348,7 +349,7 @@ router.post(
   commentLimiter,
   wrap(async (req, res) => {
     if (!validId(req.params.id)) return res.status(400).json({ error: 'Bad id.' });
-    const text = String((req.body || {}).text || '').replace(/\s+/g, ' ').trim();
+    const text = mask(String((req.body || {}).text || '').replace(/\s+/g, ' ').trim());
     if (!text) return res.status(400).json({ error: 'Write something first.' });
     if (text.length > 200) return res.status(400).json({ error: 'Comments can be up to 200 characters.' });
     const post = await Post.findById(req.params.id).select('author').lean();

@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chatme: talk to someone new</title>
-<meta name="description" content="Chatme pairs you with a random person for a one-on-one text conversation. Free, anonymous by default and moderated.">
+<meta name="description" content="Talk one-on-one with someone new. Text only, free, no downloads. Read the feed, make friends, and answer the question of the day.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chatme">
+<meta property="og:title" content="Chatme: random text chat with strangers">
+<meta property="og:description" content="Talk one-on-one with someone new. Text only, free, no downloads. Read the feed, make friends, and answer the question of the day.">
+<meta property="og:image" content="{{ORIGIN}}/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <script src="/js/theme.js"></script>
 <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -18,42 +24,22 @@
 <main>
   <section class="hero">
     <div class="container hero-grid">
-      <div>
-        <span class="eyebrow">Free &middot; Text only &middot; 18+</span>
-        <h1>Talk to someone you haven't met yet.</h1>
-        <p class="lead">Chatme pairs you with one random person for a text conversation. No downloads, no video, and you stay anonymous unless you choose otherwise.</p>
+      <div class="hero-copy">
+        <h1>Say hi to someone you haven't met yet.</h1>
+        <p class="lead">Chatme puts you in a text chat with one other person. No video, no sign-up needed. Be anyone you like, or just yourself, and leave whenever you want.</p>
         <div class="cta-row">
           <a class="btn btn-primary btn-lg" href="/chat">Start chatting</a>
-          <a class="btn btn-ghost btn-lg" href="/signup" data-guest-only>Create a free account</a>
+          <a class="btn btn-ghost btn-lg" href="/signup" data-guest-only>Make an account</a>
         </div>
-        <span class="muted small" id="online-line" hidden><span class="dot"></span><strong id="online-count">0</strong> people chatting right now</span>
+        <p class="hero-note"><span id="online-line" hidden><span class="dot"></span><strong id="online-count">0</strong> people chatting right now. </span>Free, text only, 18 and over. Would you rather read first? <a href="/feed">Open the feed</a>.</p>
       </div>
 
-      <div class="card demo" aria-hidden="true">
-        <div class="demo-head">
-          <span class="avatar" style="background:#7c3aed">Q</span>
-          <div>
-            <div class="strong">quiet heron</div>
-            <div class="muted small"><span class="dot"></span>Connected</div>
-          </div>
-        </div>
-        <div class="demo-body">
-          <div class="sys">You're connected to quiet heron. Say hi.</div>
-          <div class="bubble them">Hi! Anyone else awake at this hour?</div>
-          <div class="bubble me">Always. What are you up to?</div>
-          <div class="bubble them">Reading about how bridges stay up. Weirdly relaxing.</div>
-          <div class="bubble me">Okay, that's a topic. Go on.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="block tight">
-    <div class="container">
-      <div class="quick-grid">
-        <a class="card quick" href="/chat"><span class="q-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><div><h3>Random chat</h3><p>Meet one stranger at a time.</p></div></a>
-        <a class="card quick" href="/feed"><span class="q-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg></span><div><h3>Feed</h3><p>Read and share short posts.</p></div></a>
-        <a class="card quick" href="/friends"><span class="q-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></span><div><h3>Friends</h3><p>Keep talking to people you like.</p></div></a>
+      <div class="convo" aria-hidden="true">
+        <div class="b them t1">is it too early for chai?</div>
+        <div class="b me t2">it's never too early</div>
+        <div class="b them t3">finally, someone sensible</div>
+        <div class="b me t4">ok but who are you</div>
+        <div class="b them typing-b t5"><i></i><i></i><i></i></div>
       </div>
     </div>
   </section>
@@ -61,7 +47,7 @@
   <section class="block tight" id="latest">
     <div class="container">
       <div class="section-head row-head">
-        <div><h2>Latest posts</h2><p class="muted">Fresh from the Chatme community.</p></div>
+        <div><h2>Latest posts</h2><p class="muted">What people are writing on the feed, newest first.</p></div>
         <a class="btn btn-ghost btn-sm" href="/feed">Open the feed</a>
       </div>
       <div class="home-split">
@@ -76,53 +62,58 @@
   </section>
 
   <section class="block">
-    <div class="container">
-      <div class="section-head">
+    <div class="container split-text">
+      <div>
         <h2>How it works</h2>
-        <p class="muted">Three steps, no setup.</p>
+        <p class="muted">You don't need to set anything up first.</p>
       </div>
-      <div class="grid-3">
-        <div class="card feature"><div class="step-num">01</div><h3>Press start</h3><p>Add a few interests if you like. You'll be paired with someone who shares one when that's possible.</p></div>
-        <div class="card feature"><div class="step-num">02</div><h3>Say hello</h3><p>You talk one-on-one. You both get a random name like "quiet heron" unless you choose to share a profile.</p></div>
-        <div class="card feature"><div class="step-num">03</div><h3>Move on any time</h3><p>Press Next to meet someone else, or Report if something isn't right. Leaving is always one click.</p></div>
-      </div>
+      <ol class="steps">
+        <li><strong>Press Start chatting.</strong> Pick a topic room if you want one, and add a few interests. Chatme looks for someone in the same room, and prefers a person who shares an interest.</li>
+        <li><strong>Say hello.</strong> You both get a random name, like "quiet heron", unless you choose to show your profile. If nobody is around you can wait, or talk to Chatme Bot, which is clearly marked as a bot.</li>
+        <li><strong>Leave whenever.</strong> Press Next to meet someone else, or Report if something is wrong. If you hit it off, send a friend request and carry on later.</li>
+      </ol>
     </div>
   </section>
 
   <section class="block">
-    <div class="container">
-      <div class="section-head">
-        <h2>Made to be safer than the old random chat sites</h2>
-        <p class="muted">Anonymous chat only works when people feel safe, so moderation is part of the product.</p>
+    <div class="container split-text">
+      <div>
+        <h2>Keeping it decent</h2>
+        <p class="muted">Anonymous chat only works if people feel safe in it. This is what is in place, and what isn't.</p>
       </div>
-      <div class="grid-3">
-        <div class="card feature"><h3>Anonymous by default</h3><p>Guests and members both get a random name. Sharing your username and bio is a setting you turn on yourself.</p></div>
-        <div class="card feature"><h3>Reports that get reviewed</h3><p>When you report someone, the last messages of that chat go to a moderator who can dismiss the report or ban the person.</p></div>
-        <div class="card feature"><h3>18+ only</h3><p>Everyone confirms they are an adult before chatting, and reports about people who seem underage are treated as urgent.</p></div>
-        <div class="card feature"><h3>Interest matching</h3><p>Add up to five interests and Chatme prefers people who share them, so conversations start with something in common.</p></div>
-        <div class="card feature"><h3>A feed to share on</h3><p>Post short updates, like and comment, follow people and save posts you want to come back to. Everyone can read, members can join in.</p></div>
-        <div class="card feature"><h3>Optional account</h3><p>Chat as a guest, or create an account for a profile, saved interests, settings, and a friends list so you can keep talking to people you like.</p></div>
-        <div class="card feature"><h3>Light and dark</h3><p>Pick a theme that suits you, or let it follow your device. It works on phones and desktops.</p></div>
-      </div>
+      <dl class="plain-list">
+        <dt>You are anonymous by default.</dt>
+        <dd>Everyone gets a random name. Your username and bio only show if you turn on profile sharing.</dd>
+        <dt>A person reads every report.</dt>
+        <dd>Press Report and the chat ends. The last messages go to the moderator, who can dismiss it or block the connection.</dd>
+        <dt>Adults only.</dt>
+        <dd>You confirm you are 18 or older before chatting. Reports about people who seem younger are looked at first.</dd>
+        <dt>Bad words are masked.</dt>
+        <dd>A simple filter hides common abuse in chats and on the feed. It misses things, so reporting still matters.</dd>
+        <dt>An account is optional.</dt>
+        <dd>Chat as a guest, or sign up for a profile, friends you can message, and your own place on the feed.</dd>
+      </dl>
     </div>
   </section>
 
   <section class="block">
-    <div class="container">
-      <div class="section-head"><h2>Questions</h2></div>
+    <div class="container split-text">
+      <div><h2>Questions</h2></div>
       <div class="faq">
-        <details><summary>Is Chatme free?</summary><p>Yes. There is nothing to pay and nothing to download. It runs in your browser.</p></details>
-        <details><summary>Do I need an account?</summary><p>No. You can chat as a guest. An account lets you keep a profile, saved interests and settings.</p></details>
-        <details><summary>Are my chats saved?</summary><p>Random chats are not saved. Messages are passed between the two of you and are not stored. If you report someone, the last messages of that chat are sent to moderators so they can review it. Once you add someone as a friend, your direct messages with them are kept for 90 days so you can pick the conversation up later.</p></details>
-        <details><summary>What if someone is rude or inappropriate?</summary><p>Press Report, pick a reason and the chat ends right away. Read the <a href="/rules">community rules</a> to see what isn't allowed.</p></details>
+        <details><summary>Does it cost anything?</summary><p>No. There is nothing to pay and nothing to download. It runs in your browser.</p></details>
+        <details><summary>Do I need an account?</summary><p>No. You can chat as a guest. An account lets you keep a profile, friends and your interests, and post on the feed.</p></details>
+        <details><summary>Are my chats saved?</summary><p>Random chats are not saved. Messages pass between the two of you. If you report someone, the last messages of that chat go to a moderator. Once you add someone as a friend, your direct messages with them are kept for 90 days so you can continue later.</p></details>
+        <details><summary>What if someone is rude?</summary><p>Press Report, pick a reason, and the chat ends right away. The <a href="/rules">community rules</a> list what isn't allowed.</p></details>
+        <details><summary>Why can't I find anyone?</summary><p>You are matched with whoever else is waiting in the same room, so on a quiet day you may wait. Try the "Anyone" room, come back in the evening, or send the link to a friend.</p></details>
       </div>
     </div>
   </section>
 
-  <section class="cta-band">
-    <h2>Ready to say hi?</h2>
-    <p>It takes about ten seconds to start.</p>
-    <a class="btn btn-primary btn-lg" href="/chat">Start chatting</a>
+  <section class="closing">
+    <div class="container">
+      <p class="closing-line">Go on, say hi.</p>
+      <a class="btn btn-primary btn-lg" href="/chat">Start chatting</a>
+    </div>
   </section>
 </main>
 

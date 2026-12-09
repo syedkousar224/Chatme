@@ -39,8 +39,9 @@
   };
 
   const LOGO_SVG =
-    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d9488"/>' +
-    '<path d="M9 10.5A2.5 2.5 0 0 1 11.5 8h9a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5H15l-4 3.5V20h-.5A2.5 2.5 0 0 1 8 17.5z" fill="#fff"/></svg>';
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#f2a916"/>' +
+    '<path d="M8 11a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-5.5L11 24.5V20.5a3 3 0 0 1-3-3z" fill="#14202e"/>' +
+    '<circle cx="12.5" cy="14.2" r="1.35" fill="#f2a916"/><circle cx="16" cy="14.2" r="1.35" fill="#f2a916"/><circle cx="19.5" cy="14.2" r="1.35" fill="#f2a916"/></svg>';
   const THEME_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
@@ -328,7 +329,7 @@
     logo.innerHTML = LOGO_SVG + '<span>Chatme</span>';
     return h('footer', { class: 'site-footer' },
       h('div', { class: 'container footer-inner' },
-        h('div', { class: 'footer-brand' }, logo, h('p', { class: 'muted small', style: 'margin-top:12px' }, 'Random text chat, a friendly feed and friends to keep. 18+ only.')),
+        h('div', { class: 'footer-brand' }, logo, h('p', { class: 'muted small', style: 'margin-top:12px' }, 'A small random chat site. Text only, adults only.')),
         h('div', { class: 'footer-cols' },
           col('Product', [['/chat', 'Start chatting'], ['/feed', 'Feed'], ['/signup', 'Create account'], ['/about', 'About']]),
           col('Safety', [['/rules', 'Community rules'], ['/contact', 'Contact us']]),

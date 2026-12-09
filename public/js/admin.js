@@ -13,6 +13,7 @@ App.ready.then((user) => {
     ['overview', 'Overview', renderOverview],
     ['reports', 'Reports', renderReports],
     ['users', 'Users', renderUsers],
+    ['bans', 'Blocked connections', renderBans],
     ['messages', 'Messages', renderMessages],
   ];
   const tabBar = h('div', { class: 'tabs', role: 'tablist' });
@@ -111,6 +112,28 @@ App.ready.then((user) => {
     let timer;
     search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => load().catch(() => {}), 300); });
     await load();
+  }
+
+  // ---- Blocked connections ----
+  async function renderBans() {
+    const d = await api('/admin/bans');
+    if (!d.bans.length) { panel.replaceChildren(h('p', { class: 'muted' }, 'No connections are blocked right now.')); return; }
+    panel.replaceChildren(
+      h('p', { class: 'muted small' }, 'Blocks lift on their own after 7 days. You can lift one sooner. The row marked "your connection" is the network you are using now.'),
+      h('div', { style: 'overflow-x:auto' }, h('table', { class: 'table' },
+        h('thead', null, h('tr', null, ['Code', 'Reason', 'Blocked', 'Lifts on', ''].map((t) => h('th', null, t)))),
+        h('tbody', null, d.bans.map((b) => h('tr', null,
+          h('td', null, b.code, b.mine ? h('span', { class: 'badge warn', style: 'margin-left:6px' }, 'your connection') : null),
+          h('td', null, b.reason || '-'),
+          h('td', null, fmtDate(b.createdAt)),
+          h('td', null, new Date(b.expiresAt).toLocaleDateString()),
+          h('td', null, h('button', {
+            class: 'btn btn-ghost btn-sm', type: 'button',
+            onclick: async () => {
+              try { await api('/admin/bans/' + b.id, 'DELETE'); toast('Block lifted'); renderBans(); }
+              catch (e) { toast(e.message, 'error'); }
+            },
+          }, 'Lift block'))))))));
   }
 
   // ---- Contact messages ----

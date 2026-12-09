@@ -5,7 +5,7 @@ const User = require('../models/User');
 const Report = require('../models/Report');
 const Ban = require('../models/Ban');
 const Contact = require('../models/Contact');
-const { wrap, escapeRegex } = require('../util');
+const { wrap, escapeRegex, hashIp } = require('../util');
 
 router.use(requireAdmin);
 
@@ -83,6 +83,33 @@ router.post(
     u.banReason = u.banned ? 'Banned by admin' : '';
     await u.save();
     if (u.banned) req.app.get('sockets').kick({ userId: u._id });
+    res.json({ ok: true });
+  })
+);
+
+router.get(
+  '/bans',
+  wrap(async (req, res) => {
+    const mine = hashIp(req.ip);
+    const bans = await Ban.find().sort({ createdAt: -1 }).limit(100).lean();
+    res.json({
+      bans: bans.map((b) => ({
+        id: String(b._id),
+        reason: b.reason || '',
+        createdAt: b.createdAt,
+        expiresAt: new Date(new Date(b.createdAt).getTime() + 7 * 864e5),
+        code: b.ipHash.slice(0, 8),
+        mine: b.ipHash === mine,
+      })),
+    });
+  })
+);
+
+router.delete(
+  '/bans/:id',
+  wrap(async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Bad id.' });
+    await Ban.deleteOne({ _id: req.params.id });
     res.json({ ok: true });
   })
 );

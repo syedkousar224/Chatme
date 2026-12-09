@@ -8,6 +8,8 @@ const Message = require('./models/Message');
 const { requestFriend } = require('./friendService');
 const { hashIp, ipFromSocket, COLORS, pairKey } = require('./util');
 const bot = require('./bot');
+const games = require('./games');
+const { mask } = require('./wordfilter');
 
 // Topic rooms. Keys must match the list in public/js/chat.js.
 const ROOMS = ['any', 'music', 'movies', 'study', 'cricket', 'gaming', 'tech', 'books', 'anime', 'food'];
@@ -202,7 +204,7 @@ module.exports = function setupSockets(io) {
         const now = Date.now();
         if (now - socket.data.lastMsg < 400) return done({ ok: false, reason: 'rate' });
         socket.data.lastMsg = now;
-        const clean = text.trim().slice(0, 500);
+        const clean = mask(text.trim().slice(0, 500));
         if (!clean) return done({ ok: false });
         done({ ok: true });
         const answer = bot.reply(clean);
@@ -222,7 +224,7 @@ module.exports = function setupSockets(io) {
       if (now - socket.data.lastMsg < 400) return done({ ok: false, reason: 'rate' });
       socket.data.lastMsg = now;
 
-      const clean = text.trim().slice(0, 500);
+      const clean = mask(text.trim().slice(0, 500));
       if (!clean) return done({ ok: false });
 
       const other = chat.a === socket ? chat.b : chat.a;
@@ -230,6 +232,22 @@ module.exports = function setupSockets(io) {
       if (chat.log.length > 20) chat.log.shift();
       socket.data.sent += 1;
       other.emit('message', { text: clean, at: now });
+      done({ ok: true });
+    });
+
+    // Conversation games: both people in a chat see the same card.
+    socket.on('game', (type, ack) => {
+      const done = typeof ack === 'function' ? ack : () => {};
+      const chat = chats.get(socket.id);
+      if (!chat) return done({ ok: false });
+      const now = Date.now();
+      if (now - (socket.data.lastGame || 0) < 4000) return done({ ok: false, reason: 'rate' });
+      const card = games.make(String(type));
+      if (!card) return done({ ok: false });
+      socket.data.lastGame = now;
+      const other = chat.a === socket ? chat.b : chat.a;
+      socket.emit('game', { ...card, mine: true });
+      other.emit('game', { ...card, mine: false });
       done({ ok: true });
     });
 

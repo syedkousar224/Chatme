@@ -4,10 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chat · Chatme</title>
+<meta name="description" content="Start a one-on-one text chat with a stranger. Pick a topic room, add interests, play a game, and leave any time.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chatme">
+<meta property="og:title" content="Random text chat · Chatme">
+<meta property="og:description" content="Start a one-on-one text chat with a stranger. Pick a topic room, add interests, play a game, and leave any time.">
+<meta property="og:image" content="{{ORIGIN}}/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <script src="/js/theme.js"></script>
 <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -49,6 +56,16 @@
         <div style="min-width:0">
           <div class="name" id="partner-name">No one yet</div>
           <div class="status" id="partner-status">Not connected</div>
+        </div>
+      </div>
+      <div class="game-wrap">
+        <button class="btn btn-ghost btn-sm" id="game-btn" type="button" aria-haspopup="menu" aria-expanded="false" hidden>Play a game</button>
+        <div class="menu" id="game-menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-game="wyr">Would you rather</button>
+          <button type="button" role="menuitem" data-game="thisthat">This or that</button>
+          <button type="button" role="menuitem" data-game="truths">Two truths and a lie</button>
+          <button type="button" role="menuitem" data-game="twenty">20 questions</button>
+          <button type="button" role="menuitem" data-game="story">One-word story</button>
         </div>
       </div>
       <button class="btn btn-ghost btn-sm" id="friend-btn" type="button" hidden>Add friend</button>
